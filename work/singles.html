@@ -713,11 +713,18 @@
   html.story-essay, html.story-essay body { background: #ecedea; }
   html.story-rooms, html.story-rooms body { background: #f6f7fa; }
   html.story-essay main#stage, html.story-rooms main#stage { padding-bottom: 0; }
-  html.story-essay .chrome .corner, html.story-essay .chrome .subback { background: #ecedea; box-shadow: 0 0 0 8px #ecedea; }
-  html.story-rooms .chrome .corner, html.story-rooms .chrome .subback { background: #f6f7fa; box-shadow: 0 0 0 8px #f6f7fa; color: #1d1b26; }
-  html.story-essay.state-dark .chrome .corner, html.story-essay.state-dark .chrome .subback { background: #110f0e; box-shadow: 0 0 0 8px #110f0e; color: #efe7da; }
-  html.story-rooms.state-dark .chrome .corner, html.story-rooms.state-dark .chrome .subback { background: #0a0a16; box-shadow: 0 0 0 8px #0a0a16; color: #e6e3ee; }
-  html.state-dark .chrome .corner[aria-current="true"] { color: rgba(239, 231, 218, 0.6); }
+  /* no blocks behind the back arrow and WORK on the story pages: the text
+     itself fades between dark and light with what is behind it */
+  html.story-essay .chrome .corner, html.story-essay .chrome .subback,
+  html.story-rooms .chrome .corner, html.story-rooms .chrome .subback {
+    background: transparent;
+    box-shadow: none;
+    transition: color 0.6s ease, opacity 0.25s ease, visibility 0.25s ease;
+  }
+  html.story-essay .chrome .corner, html.story-essay .chrome .subback { color: #1b1916; }
+  html.story-rooms .chrome .corner, html.story-rooms .chrome .subback { color: #1d1b26; }
+  html.story-essay.state-dark .chrome .corner, html.story-essay.state-dark .chrome .subback { color: #efe7da; }
+  html.story-rooms.state-dark .chrome .corner, html.story-rooms.state-dark .chrome .subback { color: #e6e3ee; }
   html.story-essay .piece-count, html.story-rooms .piece-count { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; }
   html.story-essay .piece-count { color: #6e5e4b; }
   html.story-rooms .piece-count { color: #746871; }
@@ -816,11 +823,11 @@
   .rm-box.wipe img.wipe-top { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
   .wipe-handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(30, 28, 40, 0.25); pointer-events: none; }
   .wipe-handle::after {
-    content: "\2194"; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; background: #fff; color: #1d1b26; font-size: 18px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    content: "\2194"; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: #fff; color: #1d1b26; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   }
   .wipe-range { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
-  .rm-box.wipe:focus-within { outline: 2px solid #613843; outline-offset: 6px; }
+  .wipe-range, .wipe-range:focus, .wipe-range:focus-visible { outline: none; }
   .rm-end .piece-model-wrap { max-width: 960px; margin: 0 auto; }
   .rm-end .piece-model-wrap model-viewer { background: transparent; }
   .rm-endcard {
@@ -1261,11 +1268,19 @@
   // ---------- story layouts (set per story in content/site.json: "layout") ----------
   let currentLayout = '';
   const darkAtTop = new Set();
-  // the corner links take the night colours while a dark part of the story is under them
-  const toneObserver = new IntersectionObserver(entries => {
-    entries.forEach(en => (en.isIntersecting ? darkAtTop.add(en.target) : darkAtTop.delete(en.target)));
-    document.documentElement.classList.toggle('state-dark', darkAtTop.size > 0);
-  }, { rootMargin: '0px 0px -92% 0px' });
+  // the back arrow and WORK turn light while a dark part of the story is
+  // right behind them: watch a thin line at the height of their text
+  function makeToneObserver() {
+    const ref = document.querySelector('.chrome .corner-work');
+    const r = ref ? ref.getBoundingClientRect() : null;
+    const y = r && r.height ? Math.round(r.top + r.height / 2) : 50;
+    const below = Math.max(0, window.innerHeight - y - 2);
+    return new IntersectionObserver(entries => {
+      entries.forEach(en => (en.isIntersecting ? darkAtTop.add(en.target) : darkAtTop.delete(en.target)));
+      document.documentElement.classList.toggle('state-dark', darkAtTop.size > 0);
+    }, { rootMargin: `-${y}px 0px -${below}px 0px` });
+  }
+  let toneObserver = makeToneObserver();
   const pad2 = n => String(n).padStart(2, '0');
 
   // a photo counts as night/dark if the story lists it, or (for uploaded
@@ -1456,6 +1471,7 @@
     frame.textContent = '';
     frame.className = 'piece-frame' + (layout ? ' layout-' + layout : '');
     toneObserver.disconnect();
+    toneObserver = makeToneObserver();
     darkAtTop.clear();
     document.documentElement.classList.remove('state-dark');
 
@@ -1474,6 +1490,12 @@
     if (modelOpening) {
       const m = createModelViewer(p.model, `3D scan for ${p.title}`);
       m.classList.add('opener-model');
+      const viewer = m.querySelector('model-viewer');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        viewer.setAttribute('auto-rotate', '');
+        viewer.setAttribute('rotation-per-second', '4deg');
+        viewer.setAttribute('auto-rotate-delay', '3000');
+      }
       opener.insertBefore(m, opener.firstChild);
     } else if (openSrc) {
       openerImg.src = openSrc;
