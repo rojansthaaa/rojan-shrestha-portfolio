@@ -113,6 +113,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300;400&display=swap" rel="stylesheet">
 <!-- serif for the large titles (downloaded only on pages that show one) -->
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=block" rel="stylesheet">
+<!-- the story pages: a reading serif (Bitter Sugar) and a monospaced face for labels (If you could do it all again) -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 
 <!-- the 3D viewer (about 1 MB) is loaded only by the story that has 3D scans; see createModelViewer -->
 
@@ -694,6 +696,150 @@
   .opener-scroll { right: var(--pad-x); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; }
   .opener-scroll:hover { opacity: 0.7; }
   .opener + .piece-frame { margin-top: clamp(48px, 8vw, 96px); }
+  /* ---------- story layouts ----------
+     essay (Bitter Sugar): a slow photo essay. Daytime photographs framed on a
+       mist ground; night scenes at the mill edge to edge on soot black.
+     rooms (If you could do it all again): the page switches between a white
+       room and the dark, following the light of the photographs. */
+  html.story-essay, html.story-essay body { background: #ecedea; }
+  html.story-rooms, html.story-rooms body { background: #f6f7fa; }
+  html.story-essay main#stage, html.story-rooms main#stage { padding-bottom: 0; }
+  html.story-essay .chrome .corner, html.story-essay .chrome .subback { background: #ecedea; box-shadow: 0 0 0 8px #ecedea; }
+  html.story-rooms .chrome .corner, html.story-rooms .chrome .subback { background: #f6f7fa; box-shadow: 0 0 0 8px #f6f7fa; color: #1d1b26; }
+  html.story-essay.state-dark .chrome .corner, html.story-essay.state-dark .chrome .subback { background: #110f0e; box-shadow: 0 0 0 8px #110f0e; color: #efe7da; }
+  html.story-rooms.state-dark .chrome .corner, html.story-rooms.state-dark .chrome .subback { background: #0a0a16; box-shadow: 0 0 0 8px #0a0a16; color: #e6e3ee; }
+  html.state-dark .chrome .corner[aria-current="true"] { color: rgba(239, 231, 218, 0.6); }
+  html.story-essay .piece-count, html.story-rooms .piece-count { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; }
+  html.story-essay .piece-count { color: #6e5e4b; }
+  html.story-rooms .piece-count { color: #746871; }
+  html.state-dark .piece-count { color: #b0a796; }
+  html body.over-photo .chrome .subback, html body.over-photo .chrome .corner { background: transparent; box-shadow: none; color: #fff; }
+  html body.over-photo .chrome .corner[aria-current="true"] { color: rgba(255, 255, 255, 0.72); }
+  html body.over-photo .piece-count { color: #fff; }
+
+  .piece-frame.layout-essay, .piece-frame.layout-rooms {
+    display: block;
+    width: 100vw;
+    max-width: none;
+    margin: 0 0 0 calc(50% - 50vw) !important;
+    aspect-ratio: auto;
+    border: 0;
+    overflow: visible;
+    text-align: left;
+  }
+  .layout-essay figure, .layout-rooms figure { margin: 0; }
+  .layout-essay img, .layout-rooms img { display: block; width: 100%; height: auto; object-fit: contain; }
+  .story-label { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+
+  /* essay */
+  .layout-essay { background: #ecedea; color: #1b1916; padding-top: clamp(72px, 12vh, 140px); }
+  .opener.essay .piece-title { font-size: clamp(56px, 9.4vw, 140px); }
+  .es-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 600px);
+    justify-content: center;
+    gap: clamp(32px, 6vw, 100px);
+    align-items: start;
+    padding: 0 var(--pad-x);
+  }
+  .es-text { font-family: "Source Serif 4", Georgia, serif; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.62; }
+  .es-text p { margin: 0; }
+  .es-text p + p { margin-top: 1em; }
+  .es-text .es-kicker { margin-bottom: 22px; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #6e5e4b; }
+  .es-unit { margin: clamp(72px, 13vh, 150px) auto 0; padding: 0 var(--pad-x); }
+  .es-unit.large { max-width: calc(1120px + 2 * var(--pad-x)); }
+  .es-unit.medium { max-width: calc(760px + 2 * var(--pad-x)); }
+  .es-unit.small { max-width: calc(440px + 2 * var(--pad-x)); }
+  .es-unit.alone { max-width: calc(960px + 2 * var(--pad-x)); margin-top: clamp(120px, 22vh, 260px); margin-bottom: clamp(48px, 9vh, 110px); }
+  .es-unit.pair { max-width: calc(1240px + 2 * var(--pad-x)); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.6vw, 44px); }
+  .es-unit.night { max-width: none; padding: 0; background: #110f0e; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .es-cap { margin: 10px 0 0; display: flex; gap: 12px; font-size: 12px; line-height: 1.5; color: #858277; }
+  .es-cap .num { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; color: #6e5e4b; }
+  .es-unit.night .es-cap { margin: 0; padding: 10px var(--pad-x) 16px; }
+  .es-unit.night .es-cap, .es-unit.night .es-cap .num { color: #b09a7c; }
+  .es-end {
+    margin-top: clamp(72px, 13vh, 150px);
+    padding: clamp(48px, 8vh, 90px) var(--pad-x) clamp(72px, 14vh, 150px);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px;
+    background: #110f0e; color: #efe7da;
+  }
+  .es-unit.night + .es-end { margin-top: 0; }
+  .end-title { margin: 0; font-family: "Instrument Serif", "Times New Roman", serif; font-size: clamp(40px, 4.8vw, 64px); line-height: 1; }
+  .end-meta { margin: 12px 0 0; font-size: 13px; color: #b0a796; }
+  .end-next { text-align: right; }
+  .end-next span { display: block; margin-bottom: 8px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #b09a7c; }
+  .end-next b { font-family: "Instrument Serif", "Times New Roman", serif; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); }
+  .end-next a:hover b { opacity: 0.7; }
+
+  /* rooms */
+  .layout-rooms { background: #f6f7fa; color: #1d1b26; }
+  .opener.rooms { background: #f6f7fa; }
+  .opener.rooms::after { display: none; }
+  .opener.rooms::before {
+    content: ""; position: absolute; left: -50%; right: -50%; bottom: 0; height: 42%;
+    background-image: linear-gradient(rgba(40, 36, 60, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(40, 36, 60, 0.12) 1px, transparent 1px);
+    background-size: 64px 64px; transform: perspective(700px) rotateX(62deg); transform-origin: 50% 100%; pointer-events: none;
+  }
+  .opener.rooms .opener-model { position: absolute; inset: 0 0 24% 0; z-index: 1; }   /* the title sits clear below the scan */
+  .opener.rooms .opener-model model-viewer { width: 100%; height: 100%; min-height: 0; background: transparent; --poster-color: transparent; }
+  .opener.rooms .piece-title, .opener.rooms .piece-title.long { z-index: 2; color: #1d1b26; font-size: clamp(44px, 6.8vw, 100px); pointer-events: none; }
+  .opener.rooms .opener-meta, .opener.rooms .opener-scroll { z-index: 2; color: #746871; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; letter-spacing: 0.04em; text-transform: none; }
+  .opener.rooms .opener-meta { pointer-events: none; }
+  .rm-sec { position: relative; padding: clamp(80px, 14vh, 170px) var(--pad-x); background: #f6f7fa; }
+  .rm-sec.dark { background: #0a0a16; color: #e6e3ee; }
+  .rm-strip { position: absolute; left: 0; top: 0; width: 100% !important; height: 14px !important; object-fit: cover !important; opacity: 0.9; }
+  .rm-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(12px, 2vw, 32px); row-gap: clamp(56px, 10vh, 120px);
+    align-items: start; max-width: 1400px; margin: 0 auto;
+  }
+  .rm-fig:nth-child(even) { margin-top: clamp(40px, 9vh, 110px); }
+  .rm-box { position: relative; }
+  .rm-box img { max-height: 82vh; }
+  .rm-sec:not(.dark) .rm-box::before { content: ""; position: absolute; inset: 0; transform: translate(16px, -12px); border: 1px dashed rgba(30, 28, 40, 0.3); pointer-events: none; }
+  .rm-sec:not(.dark) .rm-box::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(30, 28, 40, 0.38); pointer-events: none; }
+  .wc {
+    position: absolute; width: 16px; height: 12px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cline x1='0' y1='12' x2='16' y2='0' stroke='rgba(30,28,40,0.38)' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .wc.tl { left: 0; top: -12px; } .wc.tr { left: 100%; top: -12px; }
+  .wc.bl { left: 0; top: calc(100% - 12px); } .wc.br { left: 100%; top: calc(100% - 12px); }
+  .rm-cap { margin: 10px 0 0; display: flex; gap: 12px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.5; color: #746871; }
+  .rm-sec.dark .rm-cap { color: #77738a; }
+  .rm-text { grid-column: 1 / span 4; font-size: 13.5px; line-height: 1.7; color: #2d2a36; }
+  .rm-text p { margin: 0; }
+  .rm-text .rm-label { margin-bottom: 14px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; color: #613843; }
+  .rm-q { grid-column: 1 / -1; max-width: 20em; margin: 0; font-family: "Instrument Serif", "Times New Roman", serif; font-size: clamp(32px, 4.3vw, 62px); line-height: 1.1; color: #ecebf2; }
+  .rm-wipe { grid-column: 2 / span 10; margin-top: 0 !important; }
+  .rm-box.wipe img.wipe-top { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  .wipe-handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(30, 28, 40, 0.25); pointer-events: none; }
+  .wipe-handle::after {
+    content: "\2194"; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: #fff; color: #1d1b26; font-size: 18px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  }
+  .wipe-range { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+  .rm-box.wipe:focus-within { outline: 2px solid #613843; outline-offset: 6px; }
+  .rm-end .piece-model-wrap { max-width: 960px; margin: 0 auto; }
+  .rm-end .piece-model-wrap model-viewer { background: transparent; }
+  .rm-endcard {
+    max-width: 1400px; margin: clamp(48px, 8vh, 90px) auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 12px; color: #746871;
+  }
+  .rm-endcard a { color: #1d1b26; }
+  .rm-endcard a:hover { color: #613843; }
+  .drift { will-change: transform; }
+
+  @media (max-width: 700px) {
+    .es-intro { grid-template-columns: 1fr; }
+    .es-unit.pair { grid-template-columns: 1fr; }
+    .es-unit.night { grid-auto-flow: row; }
+    .end-next { text-align: left; }
+    .rm-grid { grid-template-columns: 1fr; row-gap: 56px; }
+    .rm-fig { grid-column: auto !important; width: 86%; }
+    .rm-fig:nth-child(even) { margin-top: 0; margin-left: auto; }
+    .rm-text, .rm-q, .rm-wipe { grid-column: auto; width: 100%; }
+  }
+
   /* running photo number, top right, under WORK */
   .piece-count {
     display: none;
@@ -998,8 +1144,12 @@
     brandLink.classList.toggle('corner-hidden', hasBack);
     brandLink.classList.toggle('nav-active', !hasBack && hasActiveCorner);
     subBack.classList.toggle('corner-hidden', !hasBack);
-    // a story opens at the top, over its opening photograph
-    document.body.classList.toggle('over-photo', isPiece && !document.getElementById('pieceOpener').hidden);
+    // a story opens at the top, over its opening photograph (rooms open on a white 3D scan)
+    const storyLayout = isPiece ? currentLayout : '';
+    document.body.classList.toggle('over-photo', isPiece && !document.getElementById('pieceOpener').hidden && storyLayout !== 'rooms');
+    document.documentElement.classList.toggle('story-essay', storyLayout === 'essay');
+    document.documentElement.classList.toggle('story-rooms', storyLayout === 'rooms');
+    if (!isPiece) document.documentElement.classList.remove('state-dark');
     window.scrollTo(0, 0);
     document.getElementById('stage').scrollTop = 0;
   }
@@ -1087,7 +1237,7 @@
   // the corner links turn white while they sit over the opening photograph
   new IntersectionObserver(([e]) => {
     const onStory = document.getElementById('view-piece').classList.contains('active');
-    document.body.classList.toggle('over-photo', onStory && e.isIntersecting);
+    document.body.classList.toggle('over-photo', onStory && e.isIntersecting && currentLayout !== 'rooms');
   }, { rootMargin: '0px 0px -88% 0px' }).observe(opener);
   document.getElementById('openerScroll').addEventListener('click', () => {
     document.getElementById('pieceFrame').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1106,36 +1256,257 @@
     return img;
   }
 
+  // ---------- story layouts (set per story in content/site.json: "layout") ----------
+  let currentLayout = '';
+  const darkAtTop = new Set();
+  // the corner links take the night colours while a dark part of the story is under them
+  const toneObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => (en.isIntersecting ? darkAtTop.add(en.target) : darkAtTop.delete(en.target)));
+    document.documentElement.classList.toggle('state-dark', darkAtTop.size > 0);
+  }, { rootMargin: '0px 0px -92% 0px' });
+  const pad2 = n => String(n).padStart(2, '0');
+
+  // a photo counts as night/dark if the story lists it, or (for uploaded
+  // stories) if its measured light is below the threshold
+  function isDarkPhoto(p, src, key, threshold) {
+    if (Array.isArray(p[key])) return p[key].includes(src);
+    const v = p.light && p.light[src];
+    return typeof v === 'number' && v < threshold;
+  }
+  // the line under a photo: its number, then the caption from captions.txt
+  function photoLabel(p, src, n, cls) {
+    const cap = el('p', cls);
+    cap.appendChild(el('span', 'num', pad2(n)));
+    if (p.captions && p.captions[src]) cap.appendChild(el('span', 'txt', p.captions[src]));
+    return cap;
+  }
+  // the questions that close a text, word for word
+  function closingQuestions(text) {
+    const sentences = (text || '').match(/[^.!?]+[.!?]+/g) || [];
+    const out = [];
+    for (let k = sentences.length - 1; k >= 0 && sentences[k].trim().endsWith('?'); k--) out.unshift(sentences[k].trim());
+    return out.join(' ');
+  }
+  function nextLink(index) {
+    if (pieces.length < 2) return null;
+    const j = (index + 1) % pieces.length;
+    const a = el('a', 'end-next');
+    a.href = piecePath(j);
+    a.appendChild(el('span', null, 'Next'));
+    a.appendChild(el('b', null, pieces[j].title + ' →'));
+    a.addEventListener('click', (e) => { e.preventDefault(); openPiece(j); });
+    return a;
+  }
+
+  // Bitter Sugar: the essay beside the first photograph, then each photograph
+  // at its own size; night scenes edge to edge on soot black
+  function renderEssay(p, index, frame, skipFirst, numbered) {
+    let n = skipFirst ? 1 : 0;
+    const units = (p.images || []).slice(skipFirst ? 1 : 0);
+    const night = src => isDarkPhoto(p, src, 'night', 60);
+    const has = (key, src) => Array.isArray(p[key]) && p[key].includes(src);
+    const sizeOf = src => has('alone', src) ? 'alone' : has('small', src) ? 'small' : has('medium', src) ? 'medium' : 'large';
+    const place = (src, parent) => {
+      const fig = el('figure', 'es-fig');
+      const img = storyPhoto(p, src, n);
+      img.dataset.n = String(++n);
+      numbered.push(img);
+      fig.appendChild(img);
+      fig.appendChild(photoLabel(p, src, n, 'es-cap'));
+      parent.appendChild(fig);
+    };
+    const intro = el('div', 'es-intro');
+    const text = el('div', 'es-text');
+    text.appendChild(el('p', 'es-kicker', p.title));
+    (p.description || '').split(/\n\s*\n/).filter(Boolean).forEach(t => text.appendChild(el('p', null, t)));
+    intro.appendChild(text);
+    let rest = units;
+    if (typeof units[0] === 'string' && !night(units[0])) { place(units[0], intro); rest = units.slice(1); }
+    frame.appendChild(intro);
+    rest.forEach(item => {
+      const srcs = Array.isArray(item) ? item : [item];
+      const isNight = srcs.every(night);
+      const unit = el('div', 'es-unit ' + (isNight ? 'night' : srcs.length > 1 ? 'pair' : sizeOf(srcs[0])));
+      srcs.forEach(src => place(src, unit));
+      frame.appendChild(unit);
+      if (isNight) toneObserver.observe(unit);
+    });
+    const end = el('div', 'es-end');
+    const left = el('div');
+    left.appendChild(el('p', 'end-title', p.title));
+    left.appendChild(el('p', 'end-meta', [n + ' photographs', p.place, siteData && siteData.artist.name].filter(Boolean).join(' · ')));
+    end.appendChild(left);
+    const next = nextLink(index);
+    if (next) end.appendChild(next);
+    frame.appendChild(end);
+    toneObserver.observe(end);
+  }
+
+  // If you could do it all again: runs of light and dark photographs become
+  // white rooms and dark sections; room photographs sit in the same thin box
+  // as the 3D scans; photographs 12 and 13 become one picture to wipe across
+  function renderRooms(p, index, frame, numbered) {
+    let n = 0;
+    const dark = src => isDarkPhoto(p, src, 'dark', 100);
+    const wipe = Array.isArray(p.wipe) && p.wipe.length === 2 ? p.wipe : null;
+    const runs = [];
+    flatImages(p).forEach(src => {
+      const state = dark(src) ? 'dark' : 'room';
+      if (!runs.length || runs[runs.length - 1].state !== state) runs.push({ state, items: [] });
+      runs[runs.length - 1].items.push(src);
+    });
+    let lastDark = -1;
+    runs.forEach((r, k) => { if (r.state === 'dark') lastDark = k; });
+    const STARTS = { room: [2, 7, 3, 8, 1, 6], dark: [2, 8, 5, 1, 9, 4] };
+    const corners = box => ['tl', 'tr', 'bl', 'br'].forEach(c => box.appendChild(el('span', 'wc ' + c)));
+    runs.forEach((run, r) => {
+      const sec = el('section', 'rm-sec ' + run.state);
+      const grid = el('div', 'rm-grid');
+      if (run.state === 'dark') {
+        toneObserver.observe(sec);
+        if (p.strip) {
+          const strip = el('img', 'rm-strip');
+          strip.src = p.strip; strip.alt = ''; strip.setAttribute('aria-hidden', 'true');
+          sec.appendChild(strip);
+        }
+      }
+      const withText = r === 0 && !!p.description;
+      if (withText) {
+        const t = el('div', 'rm-text');
+        t.appendChild(el('p', 'rm-label', 'text'));
+        p.description.split(/\n\s*\n/).forEach(para => t.appendChild(el('p', null, para)));
+        grid.appendChild(t);
+      }
+      let slot = 0;
+      for (let k = 0; k < run.items.length; k++) {
+        const src = run.items[k];
+        if (wipe && src === wipe[0] && run.items[k + 1] === wipe[1]) {
+          const fig = el('figure', 'rm-fig rm-wipe');
+          const box = el('div', 'rm-box wipe');
+          const after = storyPhoto(p, wipe[1], n + 1);
+          const before = storyPhoto(p, wipe[0], n);
+          before.classList.add('wipe-top');
+          before.dataset.n = String(n + 1);
+          after.dataset.n = String(n + 2);
+          numbered.push(before, after);
+          box.append(after, before, el('span', 'wipe-handle'));
+          const range = document.createElement('input');
+          range.type = 'range'; range.min = '0'; range.max = '100'; range.value = '50';
+          range.className = 'wipe-range';
+          range.setAttribute('aria-label', `Compare photographs ${pad2(n + 1)} and ${pad2(n + 2)}`);
+          range.addEventListener('input', () => box.style.setProperty('--pos', range.value + '%'));
+          box.appendChild(range);
+          corners(box);
+          fig.appendChild(box);
+          const cap = el('p', 'rm-cap');
+          cap.appendChild(el('span', 'num', pad2(n + 1) + ' · ' + pad2(n + 2)));
+          cap.appendChild(el('span', 'txt', 'drag across the photograph'));
+          fig.appendChild(cap);
+          grid.appendChild(fig);
+          n += 2; k++; slot++;
+          continue;
+        }
+        const size = imageSizes[src] || [3, 2];
+        const portrait = size[1] > size[0];
+        const span = run.state === 'room' ? (portrait ? 4 : 6) : (portrait ? 3 : 5);
+        let start = STARTS[run.state][slot++ % 6];
+        if (withText) start = Math.max(start, 6);
+        start = Math.min(start, 13 - span);
+        const fig = el('figure', 'rm-fig');
+        fig.style.gridColumn = `${start} / span ${span}`;
+        const box = el('div', 'rm-box');
+        const img = storyPhoto(p, src, n);
+        img.dataset.n = String(++n);
+        numbered.push(img);
+        box.appendChild(img);
+        if (run.state === 'room') corners(box); else img.classList.add('drift');
+        fig.appendChild(box);
+        fig.appendChild(photoLabel(p, src, n, 'rm-cap'));
+        grid.appendChild(fig);
+      }
+      if (r === lastDark) {
+        const q = closingQuestions(p.description);
+        if (q) grid.appendChild(el('p', 'rm-q', q));
+      }
+      sec.appendChild(grid);
+      frame.appendChild(sec);
+    });
+    const end = el('section', 'rm-sec rm-end');
+    if (p.modelEnd) end.appendChild(createModelViewer(p.modelEnd, `3D scan for ${p.title}`, '0deg 90deg 1.8m'));
+    const card = el('div', 'rm-endcard');
+    card.appendChild(el('span', null, [p.title, n + ' photographs', siteData && siteData.artist.name].filter(Boolean).join(' · ')));
+    const next = nextLink(index);
+    if (next) { next.className = ''; next.textContent = 'Next: ' + pieces[(index + 1) % pieces.length].title + ' →'; card.appendChild(next); }
+    end.appendChild(card);
+    frame.appendChild(end);
+  }
+
+  // night photographs drift slightly while scrolling (not for reduced motion)
+  let driftRaf = 0;
+  document.getElementById('stage').addEventListener('scroll', () => {
+    if (driftRaf || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    driftRaf = requestAnimationFrame(() => {
+      driftRaf = 0;
+      const mid = window.innerHeight / 2;
+      document.querySelectorAll('#view-piece.active .drift').forEach(img => {
+        const r = img.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+        img.style.transform = `translateY(${((r.top + r.height / 2 - mid) * -0.08).toFixed(1)}px)`;
+      });
+    });
+  }, { passive: true });
+
   function openPiece(index, setHash = true) {
     const p = pieces[index];
     if (!p) return;
     currentPiece = index;
+    const layout = p.layout === 'essay' || p.layout === 'rooms' ? p.layout : '';
+    currentLayout = layout;
     const frame = document.getElementById('pieceFrame');
     const title = document.getElementById('pieceTitle');
     frame.textContent = '';
+    frame.className = 'piece-frame' + (layout ? ' layout-' + layout : '');
+    toneObserver.disconnect();
+    darkAtTop.clear();
+    document.documentElement.classList.remove('state-dark');
 
-    // the opening photograph: `opener` if set, else the story's first photo
-    // (which then is not repeated below)
+    // the opening: the story's first photograph, or (rooms) its first 3D scan
     const all = flatImages(p);
     const firstSingle = typeof (p.images || [])[0] === 'string' ? p.images[0] : null;
+    const modelOpening = layout === 'rooms' && !!p.model;
     const openSrc = p.opener || firstSingle || all[0] || '';
-    const skipFirst = !p.opener && !!firstSingle;
-    opener.hidden = !openSrc;
-    if (openSrc) {
+    const skipFirst = !modelOpening && !p.opener && !!firstSingle;
+    opener.classList.toggle('essay', layout === 'essay');
+    opener.classList.toggle('rooms', layout === 'rooms');
+    opener.querySelectorAll('.opener-model').forEach(m => m.remove());
+    openerImg.hidden = modelOpening;
+    opener.hidden = !openSrc && !modelOpening;
+    if (modelOpening) {
+      const m = createModelViewer(p.model, `3D scan for ${p.title}`);
+      m.classList.add('opener-model');
+      opener.insertBefore(m, opener.firstChild);
+    } else if (openSrc) {
       openerImg.src = openSrc;
       openerImg.alt = (p.alt && p.alt[openSrc]) || `${p.title} — photograph 1 of ${all.length}`;
     }
     const cat = categories.find(c => c.id === (p.category || 'projects'));
+    const scans = [p.model, p.modelEnd].filter(Boolean).length;
     document.getElementById('openerMeta').textContent = [
       cat ? cat.label : '',
       all.length + ' photographs',
-      p.model || p.modelEnd ? '3D scans' : ''
+      scans ? (layout === 'rooms' ? scans + ' 3D scans' : '3D scans') : '',
+      p.place || ''
     ].filter(Boolean).join('  ·  ');
+    document.getElementById('openerScroll').innerHTML = layout === 'rooms' ? 'Drag to turn &nbsp;·&nbsp; Scroll &darr;' : 'Scroll &darr;';
     title.classList.toggle('long', p.title.length > 16);
     let photoNumber = skipFirst ? 1 : 0;
     const numbered = [];
 
-    if (Array.isArray(p.images) && p.images.length || p.model) {
+    if (layout === 'essay' && all.length) {
+      renderEssay(p, index, frame, skipFirst, numbered);
+    } else if (layout === 'rooms' && all.length) {
+      renderRooms(p, index, frame, numbered);
+    } else if (Array.isArray(p.images) && p.images.length || p.model) {
       frame.classList.add('gallery');
 
       if (p.model) {
@@ -1190,8 +1561,7 @@
     title.textContent = p.title;
 
     // running number (01 / 23) for the photo in the middle of the screen
-    const pad = n => String(n).padStart(2, '0');
-    const setCount = n => { pieceCount.textContent = pad(n) + ' / ' + pad(all.length); };
+    const setCount = n => { pieceCount.textContent = pad2(n) + ' / ' + pad2(all.length); };
     setCount(1);
     if (countObserver) countObserver.disconnect();
     countObserver = new IntersectionObserver(entries => {

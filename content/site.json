@@ -150,7 +150,29 @@
         "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_25.jpg": "A sideways abstract image of a figure in red, surrounded by scattered white dots over blue and red.",
         "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_26.jpg": "A silhouetted figure stands against a red glow on the horizon of a dark field, with a second shadowy figure lit in front.",
         "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_27.jpg": "3D scan of two figures standing on red-tinted ground inside a transparent box."
-      }
+      },
+      "layout": "rooms",
+      "dark": [
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_03.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_07.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_08.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_09.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_10.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_16.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_17.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_18.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_19.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_20.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_21.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_24.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_25.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_26.jpg"
+      ],
+      "wipe": [
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_12.jpg",
+        "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_13.jpg"
+      ],
+      "strip": "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_10.jpg"
     },
     {
       "title": "Bitter Sugar",
@@ -162,20 +184,28 @@
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_04.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_05.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_06.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_07.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_08.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_09.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_10.jpg",
+        [
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_07.jpg",
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_08.jpg"
+        ],
+        [
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_09.jpg",
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_10.jpg"
+        ],
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_11.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_12.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_13.jpg",
+        [
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_12.jpg",
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_13.jpg"
+        ],
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_14.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_15.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_16.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_17.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_18.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_19.jpg",
-        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_20.jpg",
+        [
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_19.jpg",
+          "/images/bitter-sugar/rojan_shrestha_bitter_sugar_20.jpg"
+        ],
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_21.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_22.jpg",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_24.jpg"
@@ -207,7 +237,26 @@
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_21.jpg": "Men in a dark crowd cheer with raised arms, one smiling, lit by a bright flash.",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_22.jpg": "A man leads a decorated horse along a muddy track in front of a misty, weathered building.",
         "/images/bitter-sugar/rojan_shrestha_bitter_sugar_24.jpg": "A man in a shawl stands in a factory at night before a large crane loading cut sugarcane."
-      }
+      },
+      "layout": "essay",
+      "place": "Sarlahi, Nepal",
+      "night": [
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_01.jpg",
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_12.jpg",
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_13.jpg",
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_21.jpg",
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_24.jpg"
+      ],
+      "small": [
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_04.jpg",
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_15.jpg"
+      ],
+      "medium": [
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_17.jpg"
+      ],
+      "alone": [
+        "/images/bitter-sugar/rojan_shrestha_bitter_sugar_14.jpg"
+      ]
     }
   ],
   "tearsheet": [],

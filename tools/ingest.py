@@ -75,6 +75,15 @@ def squash(text):
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
+def light_of(path):
+    """Average brightness 0-255 (used to find night / dark photographs)."""
+    with Image.open(path) as im:
+        im = im.convert("L")
+        im.thumbnail((64, 64))
+        hist = im.histogram()
+    return round(sum(i * c for i, c in enumerate(hist)) / max(1, sum(hist)), 1)
+
+
 def shrink(src, dst, quality=QUALITY):
     dst.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src) as im:
@@ -95,7 +104,7 @@ def parse_story_txt(path):
         if in_desc:
             desc.append(line.rstrip())
             continue
-        m = re.match(r"^\s*(title|slug)\s*:\s*(.*)$", line, re.I)
+        m = re.match(r"^\s*(title|slug|layout)\s*:\s*(.*)$", line, re.I)
         if m:
             meta[m.group(1).lower()] = m.group(2).strip()
             continue
@@ -225,6 +234,11 @@ def run_stories(data, stories):
                             rec[field] = value
                             changed = True
                     rec["category"] = cat
+                # story.txt "Layout: essay" (photo essay) or "Layout: rooms" (room and dark)
+                layout = (meta.get("layout") or "").strip().lower()
+                if layout in ("essay", "rooms") and rec.get("layout") != layout:
+                    rec["layout"] = layout
+                    changed = True
 
                 number = next_number(rec["images"])
                 for unit in units:
@@ -241,6 +255,7 @@ def run_stories(data, stories):
                         src.unlink()
                         placed.append(f"/images/{rec['slug']}/{name}")
                         rec.setdefault("stems", {})[placed[-1]] = src.stem.lower()
+                        rec.setdefault("light", {})[placed[-1]] = light_of(IMAGES_DIR / rec["slug"] / name)
                     if placed:
                         rec["images"].append(placed[0] if len(placed) == 1 else placed)
                         changed = True

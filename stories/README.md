@@ -24,6 +24,11 @@ A blank line starts a new paragraph.
 
 The text is optional. Without `story.txt` the folder name is used as the title.
 
+Optional: add a line `Layout: essay` (a slow photo essay; night photographs
+run edge to edge on black, like Bitter Sugar) or `Layout: rooms` (the page
+switches between a white room and the dark, like If you could do it all
+again). Night and dark photographs are found automatically.
+
 - **Captions (optional): a text file called `captions.txt`**, one line per
   photo, starting with the photo's number:
 
