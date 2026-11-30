@@ -1834,11 +1834,16 @@
     if (modelOpening) {
       const m = createModelViewer(p.model, `3D scan for ${p.title}`);
       m.classList.add('opener-model');
+      // turns very slowly by itself when the project opens; once the visitor
+      // turns it by hand, it stays where they leave it
       const viewer = m.querySelector('model-viewer');
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         viewer.setAttribute('auto-rotate', '');
         viewer.setAttribute('rotation-per-second', '4deg');
-        viewer.setAttribute('auto-rotate-delay', '3000');
+        viewer.setAttribute('auto-rotate-delay', '0');
+        viewer.addEventListener('camera-change', (e) => {
+          if (e.detail && e.detail.source === 'user-interaction') viewer.removeAttribute('auto-rotate');
+        });
       }
       opener.insertBefore(m, opener.firstChild);
     } else if (openSrc) {

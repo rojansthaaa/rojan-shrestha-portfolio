@@ -1,38 +1,38 @@
 {
   "/": {
     "date": "2026-11-30",
-    "hash": "55a12fb5048ce43ca5f69888bd4194e64b400288"
+    "hash": "46e3a65ef0183b68f7de44e809251816d761106c"
   },
   "/about": {
     "date": "2026-11-30",
-    "hash": "8e0492f9605d5b333201e4c294536843578a7f68"
+    "hash": "aefaffdcdf41f766837bdddaa7c6ec0d416ae53a"
   },
   "/bittersugar": {
     "date": "2026-11-30",
-    "hash": "13d00d5751da7f9ec2a24fb8aac59d56ff8774b8"
+    "hash": "5473dee826694cca0b73dc3aaa3a52353352558f"
   },
   "/contact": {
     "date": "2026-11-30",
-    "hash": "94f707d4eaf06514d37d183ab5f505eba4b0f787"
+    "hash": "94b7fac53a72319f9bbed5a61f8ec73509613203"
   },
   "/ifyoucoulddoitallagain": {
     "date": "2026-11-30",
-    "hash": "a3b30177b26e5b82b63f5acf28d202c6c8495445"
+    "hash": "3a0b21e270d7ff9534db6a1097715dc1da42e69b"
   },
   "/work": {
     "date": "2026-11-30",
-    "hash": "cf4a8d3109ce3bd2fdc0ac54ef6351e9d6e35705"
+    "hash": "e6af8b0a0ef5b627d97e21f16ad9e714ad87e294"
   },
   "/work/projects": {
     "date": "2026-11-30",
-    "hash": "1479820de24896e1fc75cdb446ce15a6bf8c9908"
+    "hash": "e7944140bf2d81f5a6c781e2112f5a0605af5726"
   },
   "/work/singles": {
     "date": "2026-11-30",
-    "hash": "fb3879ac0a7d1e8f19980c6f5e201e81aab818f4"
+    "hash": "3808ca2525d879d695ef4dca609169aa8ec05744"
   },
   "/work/tearsheet": {
     "date": "2026-11-30",
-    "hash": "0062d64f0b989e9948cfe6bfb8170acd46757de7"
+    "hash": "2c4746779c15fc4a73eb1b2a1f92915ae32339bd"
   }
 }
