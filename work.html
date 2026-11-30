@@ -319,14 +319,9 @@
   .copied.on { opacity: 1; }
 
   /* ---------- work index: four sections as one large list ---------- */
-  .work-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
-    gap: 40px;
-    align-items: start;
-    padding-left: clamp(0px, 10vw, 180px);
-  }
-  .work-index { list-style: none; margin: 0; padding: 0; }
+  /* the four sections, centred on the page */
+  .work-layout { display: flex; justify-content: center; }
+  .work-index { list-style: none; margin: 0; padding: 0; text-align: center; }
   .work-index li { margin: 0; }
   .work-index a {
     --wi-fs: clamp(54px, 8.6vw, 128px);
@@ -348,8 +343,6 @@
     color: inherit;
   }
   .work-index:hover a:not(:hover) { color: #d2d2cf; }
-  .work-info { padding-top: 2.4em; font-size: 12px; line-height: 1.6; }
-  .work-info div + div { margin-top: 2px; }
 
   /* cursor-following preview on the index */
   #peek {
@@ -741,8 +734,6 @@
 
   /* ---------- small screens ---------- */
   @media (max-width: 900px) {
-    .work-layout { grid-template-columns: 1fr; gap: 28px; padding-left: 0; }
-    .work-info { padding-top: 0; }
     .cat-layout, .ts-layout { grid-template-columns: 1fr; }
     .cat-preview { display: none; }
     .prow .pstrip { display: flex; overflow-x: auto; scrollbar-width: none; }
@@ -806,7 +797,6 @@
     <h1 class="sr-only" id="workHeading">Rojan Shrestha — Work</h1>
     <div class="work-layout">
     <ul class="work-index" id="workIndex"><li><a href="/work/projects"><span class="name">Projects</span></a></li><li><a href="/work/editorial"><span class="name">Editorial</span></a></li><li><a href="/work/singles"><span class="name">Singles</span></a></li><li><a href="/work/tearsheet"><span class="name">Tearsheet</span></a></li></ul>
-    <div class="work-info" id="workInfo"></div>
     </div>
   </section>
 
@@ -1482,13 +1472,6 @@
       list.appendChild(li);
     });
 
-    // the small index beside the list
-    const photos = pieces.reduce((n, p) => n + flatImages(p).length, 0) + singles.length;
-    const info = document.getElementById('workInfo');
-    info.textContent = '';
-    info.appendChild(el('p', 'caps-label', 'Index'));
-    info.appendChild(el('div', null, `${pieces.length} ${pieces.length === 1 ? 'story' : 'stories'} · ${photos} photographs`));
-    if (tearsheet.length) info.appendChild(el('div', null, `${tearsheet.length} published pages`));
   }
 
   // Projects / Editorial: one row per story (number, title, count); the row
