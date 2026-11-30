@@ -747,7 +747,7 @@
   .es-end {
     margin-top: clamp(72px, 13vh, 150px);
     padding: clamp(48px, 8vh, 90px) var(--pad-x) clamp(72px, 14vh, 150px);
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-end; gap: 28px;
     background: #110f0e; color: #efe7da;
   }
   .es-unit.night + .es-end { margin-top: 0; }
@@ -771,8 +771,9 @@
   .opener.rooms .opener-model model-viewer { width: 100%; height: 100%; min-height: 0; background: transparent; --poster-color: transparent; }
   .opener.rooms .piece-title, .opener.rooms .piece-title.long { z-index: 2; color: #1d1b26; font-size: clamp(44px, 6.8vw, 100px); pointer-events: none; }
   .opener.rooms .opener-meta, .opener.rooms .opener-scroll { z-index: 2; color: #746871; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; letter-spacing: 0.04em; text-transform: none; }
-  .opener.rooms .opener-meta, .opener.rooms .opener-scroll { display: none; }
-  html.story-rooms body .piece-count { display: none !important; }
+  .opener.rooms .opener-meta, .opener.rooms .opener-scroll,
+  .opener.essay .opener-meta, .opener.essay .opener-scroll { display: none; }
+  html.story-rooms body .piece-count, html.story-essay body .piece-count { display: none !important; }
   .rm-sec { position: relative; padding: clamp(80px, 14vh, 170px) var(--pad-x); background: #f6f7fa; }
   .rm-sec.dark { background: #0a0a16; color: #e6e3ee; }
   .rm-strip { position: absolute; left: 0; top: 0; width: 100% !important; height: 14px !important; object-fit: cover !important; opacity: 0.9; }
@@ -1291,12 +1292,11 @@
       img.dataset.n = String(++n);
       numbered.push(img);
       fig.appendChild(img);
-      fig.appendChild(photoLabel(p, src, n, 'es-cap'));
+      if (p.captions && p.captions[src]) fig.appendChild(el('p', 'es-cap', p.captions[src]));
       parent.appendChild(fig);
     };
     const intro = el('div', 'es-intro');
     const text = el('div', 'es-text');
-    text.appendChild(el('p', 'es-kicker', p.title));
     (p.description || '').split(/\n\s*\n/).filter(Boolean).forEach(t => text.appendChild(el('p', null, t)));
     intro.appendChild(text);
     let rest = units;
@@ -1311,10 +1311,6 @@
       if (isNight) toneObserver.observe(unit);
     });
     const end = el('div', 'es-end');
-    const left = el('div');
-    left.appendChild(el('p', 'end-title', p.title));
-    left.appendChild(el('p', 'end-meta', [n + ' photographs', p.place, siteData && siteData.artist.name].filter(Boolean).join(' · ')));
-    end.appendChild(left);
     const next = nextLink(index);
     if (next) end.appendChild(next);
     frame.appendChild(end);
