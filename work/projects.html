@@ -1651,18 +1651,27 @@
     return peekCard.childNodes.length > 0;
   }
   // ---------- the photo that follows the pointer ----------
-  // Home, Work, About and Contact: a photo follows the pointer all the time and changes
-  // with the slightest movement (every SWAP_PX, at most every SWAP_MS); it
-  // stays put while the pointer rests.
+  // Home, Work, About and Contact: a photo follows the pointer all the time and
+  // changes as it moves; it stays put while the pointer rests.
+  // The pointer's speed sets the pace: a slow pointer (SLOW_SPEED or less) changes
+  // the photo every SLOW_MS, a fast one (FAST_SPEED or more) every FAST_MS,
+  // and speeds in between fall smoothly in between.
   // Hovering a Work line shows that section's photos only (Tearsheet only
   // there); everywhere else it is Projects, Editorial and Singles.
   // About / Contact show a small text card instead.
-  const SWAP_PX = 6, SWAP_MS = 55, WARM_AHEAD = 24;   // about 18 photos a second at most
+  const SWAP_PX = 6, WARM_AHEAD = 24;
+  const SLOW_SPEED = 0.05, FAST_SPEED = 2;   // pointer speed in px per ms (50 and 2000 px a second)
+  const SLOW_MS = 600, FAST_MS = 55;         // about 1.7 and 18 photos a second
+  function swapInterval(speed) {
+    const t = Math.log(Math.max(speed, 1e-6) / SLOW_SPEED) / Math.log(FAST_SPEED / SLOW_SPEED);
+    return SLOW_MS * Math.pow(FAST_MS / SLOW_MS, Math.min(1, Math.max(0, t)));
+  }
   const fineHover = matchMedia('(hover: hover) and (pointer: fine)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let ambient = false;   // set by showView: true on Home, Work, About and Contact
   let hoverPick = null;  // the hovered link's photo picker
   let travel = 0, lastMx = -1, lastMy = -1, lastSwap = 0;
+  let speed = 0, lastMoveAt = 0;   // pointer speed, smoothed over about 80 ms
 
   function hidePeek() {
     peek.classList.remove('on');
@@ -1684,7 +1693,14 @@
   }
   document.addEventListener('mousemove', (e) => {
     if (!fineHover.matches) return;
+    const now = performance.now();
     const moved = lastMx < 0 ? 0 : Math.hypot(e.clientX - lastMx, e.clientY - lastMy);
+    if (lastMx < 0) speed = 0;
+    else {
+      const dt = Math.max(1, now - lastMoveAt);
+      speed += (moved / dt - speed) * (1 - Math.exp(-dt / 80));
+    }
+    lastMoveAt = now;
     lastMx = e.clientX;
     lastMy = e.clientY;
     if (peekEl === peekCard && peekCard.classList.contains('on')) { peekTarget(e); return; }
@@ -1693,7 +1709,7 @@
     if (!peek.classList.contains('on')) { showPhoto(pick, e); return; }
     peekTarget(e);
     travel += moved;
-    if (travel >= SWAP_PX && performance.now() - lastSwap >= SWAP_MS && pick.ready()) showPhoto(pick);
+    if (travel >= SWAP_PX && now - lastSwap >= swapInterval(speed) && pick.ready()) showPhoto(pick);
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => { lastMx = -1; hidePeek(); });
 
