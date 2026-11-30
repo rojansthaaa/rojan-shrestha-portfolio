@@ -1137,7 +1137,8 @@
   .opener.rooms .opener-model model-viewer { width: 100%; height: 100%; min-height: 0; background: transparent; --poster-color: transparent; }
   .opener.rooms .piece-title, .opener.rooms .piece-title.long { z-index: 2; color: #1d1b26; font-size: clamp(44px, 6.8vw, 100px); pointer-events: none; }
   .opener.rooms .opener-meta, .opener.rooms .opener-scroll { z-index: 2; color: #746871; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; letter-spacing: 0.04em; text-transform: none; }
-  .opener.rooms .opener-meta { pointer-events: none; }
+  .opener.rooms .opener-meta, .opener.rooms .opener-scroll { display: none; }
+  html.story-rooms body .piece-count { display: none !important; }
   .rm-sec { position: relative; padding: clamp(80px, 14vh, 170px) var(--pad-x); background: #f6f7fa; }
   .rm-sec.dark { background: #0a0a16; color: #e6e3ee; }
   .rm-strip { position: absolute; left: 0; top: 0; width: 100% !important; height: 14px !important; object-fit: cover !important; opacity: 0.9; }
@@ -1149,19 +1150,10 @@
   .rm-fig:nth-child(even) { margin-top: clamp(40px, 9vh, 110px); }
   .rm-box { position: relative; }
   .rm-box img { max-height: 82vh; }
-  .rm-sec:not(.dark) .rm-box::before { content: ""; position: absolute; inset: 0; transform: translate(16px, -12px); border: 1px dashed rgba(30, 28, 40, 0.3); pointer-events: none; }
-  .rm-sec:not(.dark) .rm-box::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(30, 28, 40, 0.38); pointer-events: none; }
-  .wc {
-    position: absolute; width: 16px; height: 12px; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cline x1='0' y1='12' x2='16' y2='0' stroke='rgba(30,28,40,0.38)' stroke-width='1'/%3E%3C/svg%3E");
-  }
-  .wc.tl { left: 0; top: -12px; } .wc.tr { left: 100%; top: -12px; }
-  .wc.bl { left: 0; top: calc(100% - 12px); } .wc.br { left: 100%; top: calc(100% - 12px); }
   .rm-cap { margin: 10px 0 0; display: flex; gap: 12px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.5; color: #746871; }
   .rm-sec.dark .rm-cap { color: #77738a; }
   .rm-text { grid-column: 1 / span 4; font-size: 13.5px; line-height: 1.7; color: #2d2a36; }
   .rm-text p { margin: 0; }
-  .rm-text .rm-label { margin-bottom: 14px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; color: #613843; }
   .rm-q { grid-column: 1 / -1; max-width: 20em; margin: 0; font-family: "Instrument Serif", "Times New Roman", serif; font-size: clamp(32px, 4.3vw, 62px); line-height: 1.1; color: #ecebf2; }
   .rm-wipe { grid-column: 2 / span 10; margin-top: 0 !important; }
   .rm-box.wipe img.wipe-top { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
@@ -1175,7 +1167,7 @@
   .rm-end .piece-model-wrap { max-width: 960px; margin: 0 auto; }
   .rm-end .piece-model-wrap model-viewer { background: transparent; }
   .rm-endcard {
-    max-width: 1400px; margin: clamp(48px, 8vh, 90px) auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px;
+    max-width: 1400px; margin: clamp(48px, 8vh, 90px) auto 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 16px 32px;
     font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 12px; color: #746871;
   }
   .rm-endcard a { color: #1d1b26; }
@@ -1711,7 +1703,6 @@
     let lastDark = -1;
     runs.forEach((r, k) => { if (r.state === 'dark') lastDark = k; });
     const STARTS = { room: [2, 7, 3, 8, 1, 6], dark: [2, 8, 5, 1, 9, 4] };
-    const corners = box => ['tl', 'tr', 'bl', 'br'].forEach(c => box.appendChild(el('span', 'wc ' + c)));
     runs.forEach((run, r) => {
       const sec = el('section', 'rm-sec ' + run.state);
       const grid = el('div', 'rm-grid');
@@ -1726,7 +1717,6 @@
       const withText = r === 0 && !!p.description;
       if (withText) {
         const t = el('div', 'rm-text');
-        t.appendChild(el('p', 'rm-label', 'text'));
         p.description.split(/\n\s*\n/).forEach(para => t.appendChild(el('p', null, para)));
         grid.appendChild(t);
       }
@@ -1749,12 +1739,7 @@
           range.setAttribute('aria-label', `Compare photographs ${pad2(n + 1)} and ${pad2(n + 2)}`);
           range.addEventListener('input', () => box.style.setProperty('--pos', range.value + '%'));
           box.appendChild(range);
-          corners(box);
           fig.appendChild(box);
-          const cap = el('p', 'rm-cap');
-          cap.appendChild(el('span', 'num', pad2(n + 1) + ' · ' + pad2(n + 2)));
-          cap.appendChild(el('span', 'txt', 'drag across the photograph'));
-          fig.appendChild(cap);
           grid.appendChild(fig);
           n += 2; k++; slot++;
           continue;
@@ -1772,9 +1757,9 @@
         img.dataset.n = String(++n);
         numbered.push(img);
         box.appendChild(img);
-        if (run.state === 'room') corners(box); else img.classList.add('drift');
+        if (run.state === 'dark') img.classList.add('drift');
         fig.appendChild(box);
-        fig.appendChild(photoLabel(p, src, n, 'rm-cap'));
+        if (p.captions && p.captions[src]) fig.appendChild(el('p', 'rm-cap', p.captions[src]));
         grid.appendChild(fig);
       }
       if (r === lastDark) {
@@ -1787,7 +1772,6 @@
     const end = el('section', 'rm-sec rm-end');
     if (p.modelEnd) end.appendChild(createModelViewer(p.modelEnd, `3D scan for ${p.title}`, '0deg 90deg 1.8m'));
     const card = el('div', 'rm-endcard');
-    card.appendChild(el('span', null, [p.title, n + ' photographs', siteData && siteData.artist.name].filter(Boolean).join(' · ')));
     const next = nextLink(index);
     if (next) { next.className = ''; next.textContent = 'Next: ' + pieces[(index + 1) % pieces.length].title + ' →'; card.appendChild(next); }
     end.appendChild(card);
