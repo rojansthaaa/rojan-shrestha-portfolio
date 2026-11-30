@@ -1604,7 +1604,7 @@
   const peek = document.getElementById('peek');
   const peekCard = document.getElementById('peekCard');
   let peekEl = peek, peekAvoid = null;
-  let peekX = 0, peekY = 0, peekCx = 0, peekCy = 0, peekRaf = 0;
+  let peekX = 0, peekY = 0;
 
   // keep the preview inside the window and clear of the hovered corner button:
   // flip to the left of the cursor near the right edge
@@ -1621,12 +1621,11 @@
     peekX = Math.max(12, x);
     // top edge level with the pointer (lifted only near the bottom of the window)
     peekY = Math.min(Math.max(12, e.clientY), window.innerHeight - h - 12);
+    placePeek();
   }
-  function peekLoop() {
-    peekCx += (peekX - peekCx) * 0.4;
-    peekCy += (peekY - peekCy) * 0.4;
-    peekEl.style.transform = 'translate(' + Math.round(peekCx) + 'px,' + Math.round(peekCy) + 'px)';
-    peekRaf = peekEl.classList.contains('on') ? requestAnimationFrame(peekLoop) : 0;
+  // moved straight to the pointer in the same event (no easing), so it never trails behind
+  function placePeek() {
+    peekEl.style.transform = 'translate(' + Math.round(peekX) + 'px,' + Math.round(peekY) + 'px)';
   }
   // fill the card with the About bio / the Contact details
   function fillPeekCard(viewName) {
@@ -1669,16 +1668,11 @@
   function showPhoto(pick, e) {
     const src = pick();
     if (!src) { hidePeek(); return; }
-    const wasOn = peekEl === peek && peek.classList.contains('on');
     peekCard.classList.remove('on');
     peekEl = peek;
     peek.src = src;
-    if (e) {
-      peekTarget(e);
-      if (!wasOn) { peekCx = peekX; peekCy = peekY; }
-    }
+    if (e) peekTarget(e); else placePeek();
     peek.classList.add('on');
-    if (!peekRaf) peekLoop();
     travel = 0;
     lastSwap = performance.now();
   }
@@ -1708,10 +1702,7 @@
         peek.classList.remove('on');
         peekEl = peekCard;
         peekTarget(e);
-        peekCx = peekX;
-        peekCy = peekY;
         peekCard.classList.add('on');
-        if (!peekRaf) peekLoop();
       } else {
         hoverPick = source;
         showPhoto(source, e);
