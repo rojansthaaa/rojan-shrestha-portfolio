@@ -337,6 +337,7 @@
     /* the site's own sans (as the corner links), sized down from the old serif:
        sans letters are taller and heavier at the same size */
     --wi-fs: clamp(40px, 6vw, 88px);
+    position: relative;
     display: inline-block;
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 400;
@@ -345,11 +346,14 @@
     letter-spacing: -0.035em;
     transition: color 0.35s ease 0.08s;
   }
+  /* the count hangs to the right of the name, outside it, so only the
+     names themselves are centred */
   .work-index .meta {
-    position: relative;
+    position: absolute;
+    left: 100%;
     top: calc(var(--wi-fs) * 0.22);   /* level with the tops of the capitals */
     margin-left: 10px;
-    vertical-align: top;
+    white-space: nowrap;
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: 12px;
     letter-spacing: 0.04em;
