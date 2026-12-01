@@ -335,14 +335,22 @@ def render(path, r):
     doc = fill(doc, "aboutStatement", esc(statement) if with_bio else "")
     doc = fill(doc, "aboutBio", esc(rest) if with_bio else "")
     doc = fill(doc, "aboutFacts", "<br>".join(esc(f) for f in data["about"].get("facts", [])) if with_bio else "")
-    doc = fill(doc, "aboutWorked", "<br>".join(esc(f) for f in data["about"].get("workedWith", [])) if with_bio else "")
+    # publications, "worked with" and workshops link to their sites (about.outletLinks,
+    # workshops[].url); a note in brackets stays plain: "NurPhoto (contributor)"
+    outlets = data["about"].get("outletLinks", {})
+    def out_link(url, text):
+        return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(text)}</a>'
+    def outlet_name(name):
+        base = re.sub(r"\s*\(.*\)$", "", name)
+        return out_link(outlets[base], base) + esc(name[len(base):]) if base in outlets else esc(name)
+    doc = fill(doc, "aboutWorked", "<br>".join(outlet_name(f) for f in data["about"].get("workedWith", [])) if with_bio else "")
     workshops = "".join(
-        f'<div class="ws"><span class="ws-title">{esc(w["title"])}</span>'
+        f'<div class="ws"><span class="ws-title">{out_link(w["url"], w["title"]) if w.get("url") else esc(w["title"])}</span>'
         f'<span class="ws-where">{esc(" — ".join(x for x in (w.get("place"), w.get("year")) if x))}</span></div>'
         for w in data["about"].get("workshops", []))
     doc = fill(doc, "aboutWorkshops", workshops if with_bio else "")
     pubs = sorted({t["publication"] for t in data.get("tearsheet", []) if t.get("publication")}, key=str.lower)
-    doc = fill(doc, "aboutPubs", esc(", ".join(pubs)) if with_bio else "")
+    doc = fill(doc, "aboutPubs", ", ".join(outlet_name(p) for p in pubs) if with_bio else "")
     note = next((f for f in data["about"].get("facts", []) if re.search(r"assignment|print", f, re.I)), "")
     doc = fill(doc, "contactNote", esc(note) if with_contact else "")
     doc = fill(doc, "contactRights", esc(RIGHTS.get("note", "")) if with_contact else "")

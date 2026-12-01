@@ -865,6 +865,11 @@
   .about-workshops .ws + .ws { margin-top: 12px; }
   .about-workshops .ws span { display: block; }
   .about-workshops .ws .ws-where { color: var(--muted); }
+  /* publications, workshops and "worked with" link to their sites: grey on hover, like Elsewhere */
+  #aboutPubs a, #aboutWorked a, .about-workshops a { transition: color 0.2s ease; }
+  #aboutPubs a:hover, #aboutPubs a:focus-visible,
+  #aboutWorked a:hover, #aboutWorked a:focus-visible,
+  .about-workshops a:hover, .about-workshops a:focus-visible { color: var(--muted); }
 
   /* ---------- small screens ---------- */
   @media (max-width: 900px) {
@@ -985,9 +990,9 @@
     <p class="about-statement" id="aboutStatement">Rojan Shrestha is a visual artist and photojournalist based in Kathmandu, Nepal, working across editorial, personal, and commissioned projects.</p>
     <div class="about-cols">
       <div><h2 class="caps-label">About</h2><p class="about-bio" id="aboutBio">Working primarily with the photographic image, his practice moves between documentary attention and more conceptual, staged work, across themes of memory, technology, identity, and space. Apart from his personal work, he has worked with Pahilo Post and Bizmandu, and contributes to NurPhoto, with work published by The Times UK, BBC, CNN, The Guardian, and The Wall Street Journal. As a photojournalist he covers politics, protest, social issues, and disaster in Nepal.</p></div>
-      <div><h2 class="caps-label">Workshops / Fellowship</h2><div class="about-workshops" id="aboutWorkshops"><div class="ws"><span class="ws-title">Photo.Circle Fellowship Workshop</span><span class="ws-where">Nepal — 2026</span></div><div class="ws"><span class="ws-title">International Storytelling Program</span><span class="ws-where">Oslo Metropolitan University, Norway — 2021</span></div><div class="ws"><span class="ws-title">International Photography Program</span><span class="ws-where">Pathshala South Asian Media Institute, Bangladesh — 2020</span></div><div class="ws"><span class="ws-title">A Day in a Life Workshop</span><span class="ws-where">Photo Kathmandu, Nepal — 2019</span></div><div class="ws"><span class="ws-title">Intro to Storytelling</span><span class="ws-where">Photo.Circle, Nepal — 2018</span></div></div></div>
-      <div><h2 class="caps-label">Published in</h2><p id="aboutPubs">11FREUNDE, Agência Brasil, Amnesty International, BBC, BBC Science Focus, Bors, Business AM, Claudia, CNN, Courrier International, Dialogue Earth, E+Z, Human Rights Watch, IFEX, Index, Interfax, Mezha, NBC News, New Lines Magazine, Onet Podróże, RTVI, South Asian Voices, Tampa Bay Times, taz, The Guardian, The i Paper, The Standard, The Times, Vokrug Sveta</p></div>
-      <div><h2 class="caps-label">Worked with</h2><p id="aboutWorked">Pahilo Post<br>Bizmandu<br>NurPhoto (contributor)</p><h2 class="caps-label">Practice</h2><p class="about-facts" id="aboutFacts">Photojournalist, based in Kathmandu, Nepal<br>Working across editorial, personal, and commissioned projects<br>Available for assignments &amp; prints</p></div>
+      <div><h2 class="caps-label">Workshops / Fellowship</h2><div class="about-workshops" id="aboutWorkshops"><div class="ws"><span class="ws-title"><a href="https://photocircle.com.np" target="_blank" rel="noopener noreferrer">Photo.Circle Fellowship Workshop</a></span><span class="ws-where">Nepal — 2026</span></div><div class="ws"><span class="ws-title"><a href="https://www.oslomet.no/en" target="_blank" rel="noopener noreferrer">International Storytelling Program</a></span><span class="ws-where">Oslo Metropolitan University, Norway — 2021</span></div><div class="ws"><span class="ws-title"><a href="https://pathshalainstitute.edu.bd" target="_blank" rel="noopener noreferrer">International Photography Program</a></span><span class="ws-where">Pathshala South Asian Media Institute, Bangladesh — 2020</span></div><div class="ws"><span class="ws-title"><a href="https://photoktm.com" target="_blank" rel="noopener noreferrer">A Day in a Life Workshop</a></span><span class="ws-where">Photo Kathmandu, Nepal — 2019</span></div><div class="ws"><span class="ws-title"><a href="https://photocircle.com.np" target="_blank" rel="noopener noreferrer">Intro to Storytelling</a></span><span class="ws-where">Photo.Circle, Nepal — 2018</span></div></div></div>
+      <div><h2 class="caps-label">Published in</h2><p id="aboutPubs"><a href="https://11freunde.de" target="_blank" rel="noopener noreferrer">11FREUNDE</a>, <a href="https://agenciabrasil.ebc.com.br" target="_blank" rel="noopener noreferrer">Agência Brasil</a>, <a href="https://www.amnesty.org" target="_blank" rel="noopener noreferrer">Amnesty International</a>, <a href="https://www.bbc.com" target="_blank" rel="noopener noreferrer">BBC</a>, <a href="https://www.sciencefocus.com" target="_blank" rel="noopener noreferrer">BBC Science Focus</a>, <a href="https://www.borsonline.hu" target="_blank" rel="noopener noreferrer">Bors</a>, <a href="https://businessam.be" target="_blank" rel="noopener noreferrer">Business AM</a>, <a href="https://claudia.abril.com.br" target="_blank" rel="noopener noreferrer">Claudia</a>, <a href="https://www.cnn.com" target="_blank" rel="noopener noreferrer">CNN</a>, <a href="https://www.courrierinternational.com" target="_blank" rel="noopener noreferrer">Courrier International</a>, <a href="https://dialogue.earth" target="_blank" rel="noopener noreferrer">Dialogue Earth</a>, <a href="https://www.dandc.eu/de" target="_blank" rel="noopener noreferrer">E+Z</a>, <a href="https://www.hrw.org" target="_blank" rel="noopener noreferrer">Human Rights Watch</a>, <a href="https://ifex.org" target="_blank" rel="noopener noreferrer">IFEX</a>, <a href="https://index.hu" target="_blank" rel="noopener noreferrer">Index</a>, <a href="https://www.interfax.ru" target="_blank" rel="noopener noreferrer">Interfax</a>, <a href="https://mezha.ua" target="_blank" rel="noopener noreferrer">Mezha</a>, <a href="https://www.nbcnews.com" target="_blank" rel="noopener noreferrer">NBC News</a>, <a href="https://newlinesmag.com" target="_blank" rel="noopener noreferrer">New Lines Magazine</a>, <a href="https://podroze.onet.pl" target="_blank" rel="noopener noreferrer">Onet Podróże</a>, <a href="https://rtvi.com" target="_blank" rel="noopener noreferrer">RTVI</a>, <a href="https://southasianvoices.org" target="_blank" rel="noopener noreferrer">South Asian Voices</a>, <a href="https://www.tampabay.com" target="_blank" rel="noopener noreferrer">Tampa Bay Times</a>, <a href="https://taz.de" target="_blank" rel="noopener noreferrer">taz</a>, <a href="https://www.theguardian.com" target="_blank" rel="noopener noreferrer">The Guardian</a>, <a href="https://inews.co.uk" target="_blank" rel="noopener noreferrer">The i Paper</a>, <a href="https://thestandard.co" target="_blank" rel="noopener noreferrer">The Standard</a>, <a href="https://www.thetimes.com" target="_blank" rel="noopener noreferrer">The Times</a>, <a href="https://www.vokrugsveta.ru" target="_blank" rel="noopener noreferrer">Vokrug Sveta</a></p></div>
+      <div><h2 class="caps-label">Worked with</h2><p id="aboutWorked"><a href="https://pahilopost.com" target="_blank" rel="noopener noreferrer">Pahilo Post</a><br><a href="https://bizmandu.com" target="_blank" rel="noopener noreferrer">Bizmandu</a><br><a href="https://www.nurphoto.com" target="_blank" rel="noopener noreferrer">NurPhoto</a> (contributor)</p><h2 class="caps-label">Practice</h2><p class="about-facts" id="aboutFacts">Photojournalist, based in Kathmandu, Nepal<br>Working across editorial, personal, and commissioned projects<br>Available for assignments &amp; prints</p></div>
       <div><h2 class="caps-label">Elsewhere</h2><p class="about-links text-links" id="aboutLinks"></p></div>
     </div>
   </section>
@@ -2059,19 +2064,40 @@
         });
       };
       lines(document.getElementById('aboutFacts'), data.about.facts || []);
-      lines(document.getElementById('aboutWorked'), data.about.workedWith || []);
+      // a name, linked to its home page when about.outletLinks lists one;
+      // a note in brackets stays plain: "NurPhoto (contributor)"
+      const outlets = data.about.outletLinks || {};
+      const outletName = (target, name) => {
+        const base = name.replace(/\s*\(.*\)$/, '');
+        if (!outlets[base]) { target.appendChild(document.createTextNode(name)); return; }
+        target.appendChild(outLink(outlets[base], base));
+        if (base !== name) target.appendChild(document.createTextNode(name.slice(base.length)));
+      };
+      const worked = document.getElementById('aboutWorked');
+      worked.textContent = '';
+      (data.about.workedWith || []).forEach((name, i) => {
+        if (i > 0) worked.appendChild(document.createElement('br'));
+        outletName(worked, name);
+      });
       const ws = document.getElementById('aboutWorkshops');
       ws.textContent = '';
       (data.about.workshops || []).forEach(w => {
         const item = el('div', 'ws');
-        item.appendChild(el('span', 'ws-title', w.title));
+        const title = el('span', 'ws-title');
+        title.appendChild(w.url ? outLink(w.url, w.title) : document.createTextNode(w.title));
+        item.appendChild(title);
         item.appendChild(el('span', 'ws-where', [w.place, w.year].filter(Boolean).join(' — ')));
         ws.appendChild(item);
       });
       // every publication from the Tearsheet, A to Z
       const pubs = Array.from(new Set(tearsheet.map(t => t.publication).filter(Boolean)))
         .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-      document.getElementById('aboutPubs').textContent = pubs.join(', ');
+      const pubsEl = document.getElementById('aboutPubs');
+      pubsEl.textContent = '';
+      pubs.forEach((name, i) => {
+        if (i > 0) pubsEl.appendChild(document.createTextNode(', '));
+        outletName(pubsEl, name);
+      });
       fillLinks(document.getElementById('aboutLinks'));
     }
     if (name === 'contact') {
@@ -2097,6 +2123,15 @@
   function splitBio(bio) {
     const m = bio.match(/^(.+?\.)\s+([\s\S]*)$/);
     return m ? [m[1], m[2]] : [bio, ''];
+  }
+
+  // a link to another site, opened in a new tab
+  function outLink(href, text) {
+    const a = el('a', null, text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
   }
 
   // profiles as plain text links (About and Contact)

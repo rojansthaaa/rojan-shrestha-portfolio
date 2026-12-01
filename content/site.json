@@ -37,31 +37,70 @@
       "Bizmandu",
       "NurPhoto (contributor)"
     ],
+    "outletLinks": {
+      "11FREUNDE": "https://11freunde.de",
+      "Agência Brasil": "https://agenciabrasil.ebc.com.br",
+      "Amnesty International": "https://www.amnesty.org",
+      "BBC": "https://www.bbc.com",
+      "BBC Science Focus": "https://www.sciencefocus.com",
+      "Bors": "https://www.borsonline.hu",
+      "Business AM": "https://businessam.be",
+      "Claudia": "https://claudia.abril.com.br",
+      "CNN": "https://www.cnn.com",
+      "Courrier International": "https://www.courrierinternational.com",
+      "Dialogue Earth": "https://dialogue.earth",
+      "E+Z": "https://www.dandc.eu/de",
+      "Human Rights Watch": "https://www.hrw.org",
+      "IFEX": "https://ifex.org",
+      "Index": "https://index.hu",
+      "Interfax": "https://www.interfax.ru",
+      "Mezha": "https://mezha.ua",
+      "NBC News": "https://www.nbcnews.com",
+      "New Lines Magazine": "https://newlinesmag.com",
+      "Onet Podróże": "https://podroze.onet.pl",
+      "RTVI": "https://rtvi.com",
+      "South Asian Voices": "https://southasianvoices.org",
+      "Tampa Bay Times": "https://www.tampabay.com",
+      "taz": "https://taz.de",
+      "The Guardian": "https://www.theguardian.com",
+      "The i Paper": "https://inews.co.uk",
+      "The Standard": "https://thestandard.co",
+      "The Times": "https://www.thetimes.com",
+      "Vokrug Sveta": "https://www.vokrugsveta.ru",
+      "Pahilo Post": "https://pahilopost.com",
+      "Bizmandu": "https://bizmandu.com",
+      "NurPhoto": "https://www.nurphoto.com"
+    },
     "workshops": [
       {
         "title": "Photo.Circle Fellowship Workshop",
         "place": "Nepal",
-        "year": "2026"
+        "year": "2026",
+        "url": "https://photocircle.com.np"
       },
       {
         "title": "International Storytelling Program",
         "place": "Oslo Metropolitan University, Norway",
-        "year": "2021"
+        "year": "2021",
+        "url": "https://www.oslomet.no/en"
       },
       {
         "title": "International Photography Program",
         "place": "Pathshala South Asian Media Institute, Bangladesh",
-        "year": "2020"
+        "year": "2020",
+        "url": "https://pathshalainstitute.edu.bd"
       },
       {
         "title": "A Day in a Life Workshop",
         "place": "Photo Kathmandu, Nepal",
-        "year": "2019"
+        "year": "2019",
+        "url": "https://photoktm.com"
       },
       {
         "title": "Intro to Storytelling",
         "place": "Photo.Circle, Nepal",
-        "year": "2018"
+        "year": "2018",
+        "url": "https://photocircle.com.np"
       }
     ],
     "bio": "Rojan Shrestha is a visual artist and photojournalist based in Kathmandu, Nepal, working across editorial, personal, and commissioned projects. Working primarily with the photographic image, his practice moves between documentary attention and more conceptual, staged work, across themes of memory, technology, identity, and space. Apart from his personal work, he has worked with Pahilo Post and Bizmandu, and contributes to NurPhoto, with work published by The Times UK, BBC, CNN, The Guardian, and The Wall Street Journal. As a photojournalist he covers politics, protest, social issues, and disaster in Nepal."

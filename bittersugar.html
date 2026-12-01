@@ -1192,6 +1192,11 @@
   .about-workshops .ws + .ws { margin-top: 12px; }
   .about-workshops .ws span { display: block; }
   .about-workshops .ws .ws-where { color: var(--muted); }
+  /* publications, workshops and "worked with" link to their sites: grey on hover, like Elsewhere */
+  #aboutPubs a, #aboutWorked a, .about-workshops a { transition: color 0.2s ease; }
+  #aboutPubs a:hover, #aboutPubs a:focus-visible,
+  #aboutWorked a:hover, #aboutWorked a:focus-visible,
+  .about-workshops a:hover, .about-workshops a:focus-visible { color: var(--muted); }
 
   /* ---------- small screens ---------- */
   @media (max-width: 900px) {
@@ -2386,19 +2391,40 @@
         });
       };
       lines(document.getElementById('aboutFacts'), data.about.facts || []);
-      lines(document.getElementById('aboutWorked'), data.about.workedWith || []);
+      // a name, linked to its home page when about.outletLinks lists one;
+      // a note in brackets stays plain: "NurPhoto (contributor)"
+      const outlets = data.about.outletLinks || {};
+      const outletName = (target, name) => {
+        const base = name.replace(/\s*\(.*\)$/, '');
+        if (!outlets[base]) { target.appendChild(document.createTextNode(name)); return; }
+        target.appendChild(outLink(outlets[base], base));
+        if (base !== name) target.appendChild(document.createTextNode(name.slice(base.length)));
+      };
+      const worked = document.getElementById('aboutWorked');
+      worked.textContent = '';
+      (data.about.workedWith || []).forEach((name, i) => {
+        if (i > 0) worked.appendChild(document.createElement('br'));
+        outletName(worked, name);
+      });
       const ws = document.getElementById('aboutWorkshops');
       ws.textContent = '';
       (data.about.workshops || []).forEach(w => {
         const item = el('div', 'ws');
-        item.appendChild(el('span', 'ws-title', w.title));
+        const title = el('span', 'ws-title');
+        title.appendChild(w.url ? outLink(w.url, w.title) : document.createTextNode(w.title));
+        item.appendChild(title);
         item.appendChild(el('span', 'ws-where', [w.place, w.year].filter(Boolean).join(' — ')));
         ws.appendChild(item);
       });
       // every publication from the Tearsheet, A to Z
       const pubs = Array.from(new Set(tearsheet.map(t => t.publication).filter(Boolean)))
         .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-      document.getElementById('aboutPubs').textContent = pubs.join(', ');
+      const pubsEl = document.getElementById('aboutPubs');
+      pubsEl.textContent = '';
+      pubs.forEach((name, i) => {
+        if (i > 0) pubsEl.appendChild(document.createTextNode(', '));
+        outletName(pubsEl, name);
+      });
       fillLinks(document.getElementById('aboutLinks'));
     }
     if (name === 'contact') {
@@ -2424,6 +2450,15 @@
   function splitBio(bio) {
     const m = bio.match(/^(.+?\.)\s+([\s\S]*)$/);
     return m ? [m[1], m[2]] : [bio, ''];
+  }
+
+  // a link to another site, opened in a new tab
+  function outLink(href, text) {
+    const a = el('a', null, text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
   }
 
   // profiles as plain text links (About and Contact)
