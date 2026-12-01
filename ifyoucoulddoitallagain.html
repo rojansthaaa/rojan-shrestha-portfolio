@@ -687,16 +687,14 @@
   .work-index { list-style: none; margin: 0; padding: 0; text-align: center; }
   .work-index li { margin: 0; }
   .work-index a {
-    /* the site's own sans (as the corner links), sized down from the old serif:
-       sans letters are taller and heavier at the same size */
-    --wi-fs: clamp(40px, 6vw, 88px);
+    /* Instrument Serif (a sans was tried on 1 Dec and the owner chose the serif again) */
+    --wi-fs: clamp(54px, 8.6vw, 128px);
     position: relative;
     display: inline-block;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 400;
+    font-family: "Instrument Serif", "Times New Roman", serif;
     font-size: var(--wi-fs);
-    line-height: 1.12;
-    letter-spacing: -0.035em;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
     transition: color 0.35s ease 0.08s;
   }
   /* the count hangs to the right of the name, outside it, so only the
@@ -1267,7 +1265,7 @@
       height: 52vh;
       min-height: 280px;
     }
-    .work-index a { --wi-fs: 11vw; }
+    .work-index a { --wi-fs: 15.5vw; }
     .view.wide { padding-top: 48px; }   /* clear of the top corner links */
     .opener .piece-title { font-size: 19vw; }
     .opener .piece-title.long { font-size: 13vw; }
