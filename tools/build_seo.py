@@ -385,9 +385,15 @@ def render(path, r):
                 body += f'<p class="photo-caption">{esc(caps[src])}</p>'
         doc = fill(doc, "pieceFrame", body)
     if r["view"] == "category":
+        # one cover per story, title underneath (as the page draws it)
         links = ""
         for i in category_pieces(r["category"]):
-            links += f'<a class="prow" href="{piece_path(i)}"><span class="pt">{esc(pieces[i]["title"])}</span></a>'
+            p = pieces[i]
+            imgs = flat(p.get("images", []))
+            cover = p.get("cover") or (imgs[0] if imgs else "")
+            alt = (p.get("alt") or {}).get(cover) or p["title"]
+            links += (f'<a class="cover" href="{piece_path(i)}"><img src="{esc(cover)}" alt="{esc(alt)}">'
+                      f'<span class="ct">{esc(p["title"])}</span></a>')
         doc = fill(doc, "catStories", links)
         doc = fill(doc, "catLabel", esc(categories[r["category"]]["label"]))
 

@@ -437,38 +437,52 @@
   /* the section pages start a little lower, so the title stays clear of the back arrow */
   .view[data-view="category"], .view[data-view="tearsheet"], .view[data-view="singles"] { padding-top: 44px; }
 
-  /* ---------- projects: a calm index with a large preview ---------- */
-  .cat-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 36%);
-    gap: clamp(32px, 4vw, 64px);
-    align-items: start;
+  /* ---------- projects / editorial: one cover per story (chosen 5 Dec) ---------- */
+  /* the section's name stays in the page for search engines and screen
+     readers, but not on screen: the covers speak for themselves */
+  #catLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
+  .view[data-view="category"] .cat-empty { text-align: center; }
   .cat-layout[hidden] { display: none; }
-  .stories { border-top: 1px solid #e7e7e4; }
-  .prow {
+  .covers {
+    --cover-w: clamp(220px, 23vw, 340px);
+    --cover-gap: clamp(28px, 3.9vw, 56px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(36px, 4vw, 56px) var(--cover-gap);
+    max-width: calc(3 * var(--cover-w) + 2 * var(--cover-gap));   /* at most three in a row */
+    margin: 0 auto;
+  }
+  .cover { display: block; width: var(--cover-w); color: var(--ink); }
+  .cover img {
     display: block;
-    padding: 20px 0 22px;
-    border-bottom: 1px solid #e7e7e4;
-    color: var(--ink);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--paper);
+  }
+  /* the title, in the same small capitals as the Work list and the corner links */
+  .cover .ct {
+    display: block;
+    margin-top: 14px;
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     transition: color 0.35s ease;
   }
-  .prow .pt {
-    display: block;
-    font-family: "Instrument Serif", "Times New Roman", serif;
-    font-size: clamp(34px, 4.1vw, 60px);
-    line-height: 1.05;
-  }
   @media (hover: hover) {
-    .stories:has(.prow.on) .prow:not(.on) .pt { color: #c9c9c5; }
+    .covers:has(.cover:hover) .cover:not(:hover) .ct { color: #c9c9c5; }
   }
-  /* strip of the story's photos, kept inside the list (never under the preview) */
-  .prow .pstrip { display: none; gap: 6px; margin-top: 16px; overflow: hidden; }
-  .prow.on .pstrip { display: flex; }
-  .pstrip img { flex: 0 0 auto; width: 86px; height: 57px; object-fit: cover; display: block; background: var(--paper); }
-  .cat-preview { position: sticky; top: 0; margin: 0; }   /* stays in view while the list scrolls */
-  .cat-preview img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper); }
-  .cat-preview figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); }
 
   /* ---------- tearsheet: publication index down the left ---------- */
   .ts-layout {
@@ -893,9 +907,7 @@
 
   /* ---------- small screens ---------- */
   @media (max-width: 900px) {
-    .cat-layout, .ts-layout { grid-template-columns: 1fr; }
-    .cat-preview { display: none; }
-    .prow .pstrip { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .ts-layout { grid-template-columns: 1fr; }
     .ts-side { position: static; }
     .ts-filters { display: flex; flex-wrap: wrap; gap: 2px 16px; }
     .ts-filters button { width: auto; display: inline-flex; gap: 5px; }
@@ -918,6 +930,7 @@
       min-height: 280px;
     }
     .work-index a { --wi-lh: 44px; }   /* a comfortable height to tap */
+    .covers { --cover-w: min(100%, 420px); }   /* one cover under another */
     .view.wide { padding-top: 48px; }   /* clear of the top corner links */
     .opener .piece-title { font-size: 19vw; }
     .opener .piece-title.long { font-size: 13vw; }
@@ -962,10 +975,7 @@
   <section class="view wide" data-view="category" id="view-category">
     <h1 class="cat-label" id="catLabel"></h1>
     <div class="cat-layout" id="catLayout">
-      <div class="ptable">
-        <div class="stories" id="catStories"></div>
-      </div>
-      <figure class="cat-preview" id="catPreview"><img alt=""><figcaption></figcaption></figure>
+      <div class="covers" id="catStories"></div>
     </div>
     <p class="cat-empty" id="catEmpty" hidden></p>
   </section>
@@ -1842,50 +1852,50 @@
 
   }
 
-  // Projects / Editorial: one row per story (number, title, count); the row
-  // under the pointer shows a strip of its photos and a large preview
+  // Projects / Editorial: one cover per story with its title underneath.
+  // Moving the pointer across a cover flips through that story's photos
+  // (left edge = the cover, right edge = the last photo); leaving it brings
+  // the cover back. Photos switch only once loaded, so nothing flashes.
   function renderCategory(cat) {
     document.getElementById('catLabel').textContent = cat.label;
     const wrap = document.getElementById('catStories');
     const empty = document.getElementById('catEmpty');
     const layout = document.getElementById('catLayout');
-    const preview = document.getElementById('catPreview');
-    const pImg = preview.querySelector('img');
-    const pCap = preview.querySelector('figcaption');
     wrap.textContent = '';
     const ids = piecesIn(cat.id);
     empty.hidden = ids.length > 0;
     layout.hidden = ids.length === 0;
     empty.textContent = cat.label + ' stories coming soon.';
-    const rows = [];
-    function activate(row, i) {
-      rows.forEach(r => r.classList.toggle('on', r === row));
-      if (pImg.getAttribute('src') !== coverOf(i)) pImg.src = coverOf(i);
-      pCap.textContent = pieces[i].title;
-    }
     ids.forEach(i => {
       const p = pieces[i];
-      const imgs = flatImages(p);
-      const a = el('a', 'prow');
+      const alts = p.alt || {};
+      const cover = coverOf(i);
+      const photos = [cover].concat(flatImages(p).filter(src => src !== cover));
+      const a = el('a', 'cover');
       a.href = piecePath(i);
-      a.appendChild(el('span', 'pt', p.title));
-      const strip = el('span', 'pstrip');
-      imgs.filter(src => src !== coverOf(i)).slice(0, 7).forEach(src => {
-        const t = el('img');
-        t.src = src;
-        t.alt = '';
-        t.loading = 'lazy';
-        strip.appendChild(t);
-      });
-      a.appendChild(strip);
-      a.addEventListener('mouseenter', () => activate(a, i));
-      a.addEventListener('focus', () => activate(a, i));
+      const img = el('img');
+      img.src = cover;
+      img.alt = alts[cover] || p.title;
+      img.decoding = 'async';
+      a.appendChild(img);
+      a.appendChild(el('span', 'ct', p.title));
       a.addEventListener('click', (e) => { e.preventDefault(); openPiece(i); });
+      const show = (src) => {
+        if (img.getAttribute('src') === src) return;
+        img.src = src;
+        img.alt = alts[src] || p.title;
+      };
+      a.addEventListener('mouseenter', () => { if (fineHover.matches) photos.forEach(warmPhoto); });
+      img.addEventListener('mousemove', (e) => {
+        if (!fineHover.matches) return;
+        const r = img.getBoundingClientRect();
+        const k = Math.min(photos.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * photos.length)));
+        if (loadedPhotos.has(photos[k])) show(photos[k]);
+      });
+      a.addEventListener('mouseleave', () => show(cover));
       wrap.appendChild(a);
-      rows.push(a);
-      warmPhoto(coverOf(i));
+      warmPhoto(cover);
     });
-    if (ids.length) activate(rows[0], ids[0]);
   }
 
   const lb = document.getElementById('lb');
