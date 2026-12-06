@@ -321,28 +321,33 @@
   .work-index { list-style: none; margin: 0; padding: 0; text-align: center; }
   .work-index li { margin: 0; }
   .work-index a {
-    /* Instrument Serif (a sans was tried on 1 Dec and the owner chose the serif again) */
-    --wi-fs: clamp(54px, 8.6vw, 128px);
+    /* the same voice as the corner links (WORK / ABOUT / CONTACT): small tracked
+       capitals. Chosen 5 Dec after designers found the large serif list out of
+       place in the minimal theme (it was Instrument Serif up to 128px). */
+    --wi-lh: calc(0.94rem * 2.2);
     position: relative;
     display: inline-block;
-    font-family: "Instrument Serif", "Times New Roman", serif;
-    font-size: var(--wi-fs);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: var(--wi-lh);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     transition: color 0.35s ease 0.08s;
   }
   /* the count hangs to the right of the name, outside it, so only the
-     names themselves are centred */
+     names themselves are centred; it sits on the name's baseline */
   .work-index .meta {
     position: absolute;
     left: 100%;
-    top: calc(var(--wi-fs) * 0.22);   /* level with the tops of the capitals */
-    margin-left: 10px;
+    top: 0.15em;
+    margin-left: 9px;
     white-space: nowrap;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: inherit;
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: var(--wi-lh);
+    letter-spacing: 0.06em;
+    text-transform: none;
+    color: var(--muted);
   }
   .work-index:hover a:not(:hover) { color: #d2d2cf; }
 
@@ -899,7 +904,7 @@
       height: 52vh;
       min-height: 280px;
     }
-    .work-index a { --wi-fs: 15.5vw; }
+    .work-index a { --wi-lh: 44px; }   /* a comfortable height to tap */
     .view.wide { padding-top: 48px; }   /* clear of the top corner links */
     .opener .piece-title { font-size: 19vw; }
     .opener .piece-title.long { font-size: 13vw; }
