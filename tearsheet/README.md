@@ -1,5 +1,7 @@
 # Add tearsheets
 
+Easiest: use the upload app at **rojanshrestha.com/upload/**. Or upload here:
+
 Upload screenshots (or scans) of your published work here and they appear on
 the **Tearsheet** page in about 2–3 minutes, newest first.
 
@@ -23,3 +25,6 @@ Alt: CNN article on Nepal's election, with a photograph by Rojan Shrestha
   a filter button for each publication automatically.
 - **Link** (optional) adds a "Read article" link in the enlarged view.
 - **Alt** is not shown; it describes the page for Google and screen readers.
+- **Website** (optional) is the publication's own site, e.g.
+  `Website: https://www.cnn.com`. A publication that isn't linked on the
+  About page yet gets this link there.

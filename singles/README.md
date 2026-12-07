@@ -1,5 +1,7 @@
 # Add single photographs
 
+Easiest: use the upload app at **rojanshrestha.com/upload/**. Or upload here:
+
 Upload photos here and they appear on the **Singles** page in about 2–3
 minutes. The newest photos show first.
 

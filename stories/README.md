@@ -1,5 +1,8 @@
 # Add a story to the website
 
+Easiest: use the upload app at **rojanshrestha.com/upload/** (from a Mac or a
+phone). Or upload here on GitHub, as below.
+
 Put a folder of photos here and the website adds the story by itself in about
 2–3 minutes. You never touch any code.
 

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src https://api.github.com https://rojanshrestha.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Upload · Rojan Shrestha</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/upload/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Upload">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #141414;
+    --muted: #8a8a8a;
+    --soft: #c9c9c5;
+    --line: #e9e9e9;
+    --paper: #f6f6f4;
+    --red: #b3261e;
+    --pad-x: clamp(20px, 5vw, 64px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 0 calc(var(--pad-x) + env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* the same small capitals as the website's corner links */
+  .caps, .app-name, .link, .primary, .modes button, .drop-big, .result a {
+    font-size: 0.94rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* the small grey labels of the About page */
+  .lbl {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .top {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: calc(clamp(24px, 4vw, 44px) + env(safe-area-inset-top, 0px)) 0 clamp(30px, 5vw, 54px);
+  }
+  .brand {
+    font-family: "Noto Serif Devanagari", Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .brand:hover { color: var(--ink); }
+  .top .link { margin-left: auto; }
+  .link { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
+  .link:hover, .link:focus-visible { color: var(--ink); }
+
+  main { max-width: 880px; margin: 0 auto; }
+  .lead { margin: 0 0 14px; font-size: clamp(22px, 3vw, 28px); font-weight: 300; line-height: 1.25; letter-spacing: -0.01em; }
+  .small, .note { font-size: 13px; color: var(--muted); }
+  #layoutNote { display: block; margin-top: 6px; }
+  .note { margin: 0 0 22px; }
+
+  .field { display: block; margin: 0 0 24px; }
+  input[type="text"], input[type="url"], input[type="password"], textarea, select {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-size: 16px;            /* 16px or more: phones don't zoom in on the field */
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #dcdcd8;
+    border-radius: 0;
+    padding: 6px 0 8px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s ease;
+  }
+  textarea { resize: vertical; min-height: 38px; line-height: 1.5; }
+  select {
+    padding-right: 24px;
+    background: no-repeat right 2px center / 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a'/%3E%3C/svg%3E");
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+  ::placeholder { color: #b9b9b5; opacity: 1; }
+  input[type="radio"], input[type="checkbox"] { accent-color: var(--ink); width: 15px; height: 15px; margin: 0; }
+
+  .primary {
+    background: var(--ink);
+    color: #fff;
+    padding: 15px 28px 14px;
+    transition: opacity 0.2s ease;
+  }
+  .primary:disabled { opacity: 0.3; cursor: default; }
+
+  /* ---------- connect ---------- */
+  .steps { margin: 18px 0 30px; padding-left: 20px; }
+  .steps li { margin-bottom: 8px; padding-left: 4px; }
+  .msg { font-size: 13px; color: var(--muted); }
+  .msg.err { color: var(--red); }
+  .connect-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+
+  /* ---------- what to add ---------- */
+  .modes { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0 0 12px; }
+  .modes button {
+    padding: 3px 0 4px;
+    color: var(--soft);
+    border-bottom: 1px solid transparent;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  .modes button:hover { color: var(--muted); }
+  .modes button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
+  .mode-note { margin: 0 0 32px; font-size: 13px; color: var(--muted); }
+
+  .choice { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-top: 6px; }
+  .choice label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+
+  .drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 150px;
+    margin: 8px 0 30px;
+    padding: 24px;
+    text-align: center;
+    background: var(--paper);
+    border: 1px dashed #cfcfcb;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .drop:hover, .drop.over { border-color: var(--ink); }
+  .drop:focus-within { outline: 1px solid var(--ink); outline-offset: 4px; }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .drop-small { font-size: 12px; color: var(--muted); }
+  fieldset:disabled .drop { cursor: default; opacity: 0.5; }
+
+  /* ---------- the photos ---------- */
+  .items { list-style: none; margin: 0 0 30px; padding: 0; }
+  .item {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) 32px;
+    gap: 16px 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: 1px solid var(--line); }
+  /* the second photo of a side-by-side pair sits right under the first */
+  .item.pair-b { border-top-color: transparent; padding-top: 0; }
+  .thumb img { display: block; width: 132px; height: 132px; object-fit: contain; background: var(--paper); }
+  .thumb .num { display: block; margin-top: 7px; font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink); }
+  .thumb .fname { display: block; max-width: 132px; font-size: 11px; color: #b0b0ac; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .field { margin-bottom: 14px; }
+  .item-fields > :last-child { margin-bottom: 0; }
+  .item.bad .thumb img { opacity: 0.3; }
+  .bad-msg { margin: 0 0 12px; font-size: 13px; color: var(--red); }
+  .pair { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .tools { display: flex; flex-direction: column; gap: 2px; }
+  .tools button {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .tools button:hover { color: var(--ink); }
+  .tools button:disabled { opacity: 0.25; cursor: default; }
+  .website[hidden] { display: none; }
+
+  .bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+  /* ---------- progress ---------- */
+  .progress { margin: 36px 0 0; padding: 28px 0 0; border-top: 1px solid var(--line); }
+  .stages { list-style: none; margin: 0 0 22px; padding: 0; }
+  .stages li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 6px 0; color: var(--soft); }
+  .stages li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: currentColor; }
+  .stages li.active, .stages li.done { color: var(--ink); }
+  .stages li.active::before { animation: pulse 1.2s ease-in-out infinite; }
+  .stages li.done::before { content: "✓"; width: auto; height: auto; margin-top: 0; border-radius: 0; background: none; font-size: 13px; }
+  .stages li.fail { color: var(--red); }
+  .stages .detail { display: block; font-size: 12px; color: var(--muted); }
+  @keyframes pulse { 50% { opacity: 0.2; } }
+  .result { margin: 0 0 18px; }
+  .result a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .result .err { color: var(--red); font-size: 14px; }
+  .result .err a { font-size: inherit; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--ink); }
+
+  /* ---------- recent ---------- */
+  .recent { margin-top: 72px; }
+  .recent ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  .recent li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .recent li a { text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s ease; }
+  .recent li a:hover { color: var(--muted); }
+  .recent .st { color: var(--muted); white-space: nowrap; }
+
+  .settings p { margin: 0 0 10px; }
+  .settings .field { margin-bottom: 30px; }
+
+  @media (max-width: 600px) {
+    .item { grid-template-columns: 92px minmax(0, 1fr); gap: 12px 18px; }
+    .thumb img { width: 92px; height: 92px; }
+    .thumb .fname { max-width: 92px; }
+    .item-fields { grid-row: span 2; }
+    .tools { grid-column: 1; flex-direction: row; align-self: start; }
+    .tools button { width: 30px; }
+    .modes { gap: 8px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/" target="_blank" rel="noopener">रोजन श्रेष्ठ</a>
+  <span class="app-name">Upload</span>
+  <button class="link" id="settingsBtn" type="button" hidden>Settings</button>
+</header>
+
+<main>
+
+  <!-- first visit on a device: connect it to GitHub -->
+  <section id="connect" hidden>
+    <h1 class="lead">Connect this device to your website</h1>
+    <p>This app saves your photos to the website’s GitHub repository, and GitHub publishes them. It needs a key from GitHub. You make it once on each device.</p>
+    <ol class="steps">
+      <li>Open <a id="tokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s page for a new key</a>, and sign in if asked.</li>
+      <li><b>Token name:</b> Website upload app. <b>Expiration:</b> a year, or what you like.</li>
+      <li><b>Repository access:</b> Only select repositories → <i>rojan-shrestha-portfolio</i>.</li>
+      <li><b>Permissions:</b> Repository permissions → <b>Contents</b> → <i>Read and write</i>.</li>
+      <li>Click <b>Generate token</b>, copy it and paste it here.</li>
+    </ol>
+    <label class="field"><span class="lbl">Key from GitHub</span>
+      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <div class="connect-bar">
+      <button class="primary" id="connectBtn" type="button">Connect</button>
+      <span class="msg" id="connectMsg" role="status"></span>
+    </div>
+    <p class="small">The key stays on this device only. Don’t connect a computer other people use. You can cancel the key on GitHub at any time.</p>
+  </section>
+
+  <!-- the app -->
+  <section id="app" hidden>
+    <fieldset id="form">
+      <div class="modes" role="tablist" aria-label="What to add">
+        <button type="button" role="tab" data-mode="story">New story</button>
+        <button type="button" role="tab" data-mode="add">Add to a story</button>
+        <button type="button" role="tab" data-mode="singles">Singles</button>
+        <button type="button" role="tab" data-mode="tearsheet">Tearsheet</button>
+      </div>
+      <p class="mode-note" id="modeNote"></p>
+
+      <div data-for="story">
+        <div class="field"><span class="lbl">Section</span>
+          <div class="choice">
+            <label><input type="radio" name="cat" value="projects" checked> Projects</label>
+            <label><input type="radio" name="cat" value="editorial"> Editorial</label>
+          </div>
+        </div>
+        <label class="field"><span class="lbl">Title</span>
+          <input id="storyTitle" type="text" autocomplete="off" placeholder="Kathmandu Floods"></label>
+        <label class="field"><span class="lbl">Text (optional)</span>
+          <textarea id="storyText" rows="5" placeholder="Your text about the story. A blank line starts a new paragraph."></textarea></label>
+        <label class="field"><span class="lbl">Design</span>
+          <select id="storyLayout">
+            <option value="">Standard</option>
+            <option value="essay">Photo essay, like Bitter Sugar</option>
+            <option value="rooms">Room and dark, like If you could do it all again</option>
+          </select>
+          <span class="small" id="layoutNote"></span></label>
+      </div>
+
+      <div data-for="add">
+        <label class="field"><span class="lbl">Story</span><select id="addTarget"></select></label>
+        <p class="note" id="addNote"></p>
+      </div>
+
+      <label class="drop" id="drop">
+        <input id="fileInput" type="file" accept="image/*,.heic,.heif" multiple>
+        <span class="drop-big" id="dropBig">Choose photos</span>
+        <span class="drop-small">or drop them here · big camera files are fine</span>
+      </label>
+
+      <ol class="items" id="items"></ol>
+      <datalist id="pubList"></datalist>
+
+      <div class="bar">
+        <button class="primary" id="publishBtn" type="button" disabled>Publish</button>
+        <span class="msg" id="publishMsg" role="status"></span>
+      </div>
+    </fieldset>
+
+    <section class="progress" id="progress" hidden aria-live="polite">
+      <ol class="stages" id="stages"></ol>
+      <div class="result" id="result"></div>
+      <button class="link" id="againBtn" type="button" hidden>Upload more</button>
+    </section>
+  </section>
+
+  <section class="settings" id="settings" hidden>
+    <h1 class="lead">Settings</h1>
+    <div class="field">
+      <span class="lbl">Website</span>
+      <p>This device uploads to <a id="repoLink" href="#" target="_blank" rel="noopener"></a>, which publishes <a href="https://rojanshrestha.com" target="_blank" rel="noopener">rojanshrestha.com</a>.</p>
+    </div>
+    <div class="field">
+      <span class="lbl">Use it as an app</span>
+      <p>On a Mac, in Safari: <b>File → Add to Dock</b>.<br>On an iPhone, in Safari: <b>Share → Add to Home Screen</b>.</p>
+    </div>
+    <div class="field">
+      <span class="lbl">Key</span>
+      <p>The key from GitHub is kept on this device only. To stop this device uploading, disconnect it. To stop every device, delete the key on GitHub.</p>
+      <p><button class="link" id="disconnectBtn" type="button">Disconnect this device</button>
+        &nbsp;·&nbsp; <a class="link" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Your keys on GitHub</a></p>
+    </div>
+    <button class="link" id="closeSettings" type="button">← Back</button>
+  </section>
+
+  <section class="recent" id="recent" hidden>
+    <h2 class="lbl">Recently published</h2>
+    <ol id="recentList"></ol>
+  </section>
+
+</main>
+
+<script src="/upload/app.js"></script>
+</body>
+</html>

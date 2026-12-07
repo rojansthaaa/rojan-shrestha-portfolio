@@ -19,6 +19,31 @@ host — that one does *not* auto-deploy on push; it's updated manually via
 `npx wrangler pages deploy .` after a change, kept mainly as a fallback
 since Netlify (the original host) hit a free-tier usage cap early on.
 
+## The upload app
+
+**https://rojanshrestha.com/upload/** adds a new story, more photos to a story,
+single photographs or tearsheets, from a Mac or a phone. It works on its own:
+it saves the photos into this repository through GitHub's API, and the Action
+below publishes them (2–3 minutes).
+
+- **First time on each device:** make a key on GitHub (Settings → Developer
+  settings → Fine-grained tokens → Generate new token; repository access: only
+  `rojan-shrestha-portfolio`; permissions: Contents → Read and write) and paste
+  it into the app. The key stays in that device's browser only. Delete the key
+  on GitHub to stop a device.
+- **As an app:** in Safari on a Mac, *File → Add to Dock*; on an iPhone,
+  *Share → Add to Home Screen*.
+- Photos are made smaller on the device (longest side 2400px, tearsheets
+  3200px) before they are sent; the Action then makes the website's 1600px
+  copies.
+- A tearsheet from a publication that isn't on the About page yet can carry
+  its website, and it is added to `about.outletLinks` automatically.
+- The app is `upload/index.html` and `upload/app.js`. It is not in the sitemap
+  and asks search engines not to index it.
+
+The Cloudflare mirror is not updated by uploads (see above); deploy it by hand
+when it matters.
+
 ## Adding stories and photos (no code)
 
 Drop a folder of photos (plus an optional `story.txt`) into `stories/projects/`

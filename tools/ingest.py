@@ -134,7 +134,7 @@ def parse_captions(path):
 def parse_sidecar(path):
     meta = {}
     for line in read_text(path).split("\n"):
-        m = re.match(r"^\s*(title|headline|alt|caption|publication|date|link|url)\s*:\s*(.*)$", line, re.I)
+        m = re.match(r"^\s*(title|headline|alt|caption|publication|date|link|url|website)\s*:\s*(.*)$", line, re.I)
         if m and m.group(2).strip():
             key = m.group(1).lower()
             key = {"link": "url", "caption": "alt", "headline": "title"}.get(key, key)
@@ -270,6 +270,11 @@ def run_stories(data, stories):
                     say(f"  {rec['title']}: {len(captions)} caption(s)")
                 if units:
                     say(f"  {rec['title']}: {len(flat(rec['images']))} photographs in total")
+                # Git keeps no empty folders: once the photos are moved out, a folder with
+                # nothing else in it would vanish and the next run would remove the story.
+                # A story.txt with the title keeps it.
+                if rec["images"] and not txt.exists():
+                    txt.write_text(f"Title: {rec['title']}\n", encoding="utf-8")
                 if rec["images"]:
                     processed[key] = rec
                     if key not in by_folder:
@@ -283,6 +288,32 @@ def run_stories(data, stories):
     merged = [processed[k] for k in new_keys] + \
              [processed.get(s["folder"], s) for s in stories if s["folder"] in seen]
     return merged, changed
+
+
+NEW_OUTLETS = {}  # publication -> its website, from tearsheet "Website:" lines
+
+
+def add_outlet_links():
+    """Link new publications on the About page (content/site.json about.outletLinks).
+    A publication that already has a link keeps it."""
+    if not NEW_OUTLETS:
+        return False
+    path = ROOT / "content" / "site.json"
+    site = json.loads(path.read_text(encoding="utf-8"))
+    links = site.setdefault("about", {}).setdefault("outletLinks", {})
+    added = False
+    for name, url in NEW_OUTLETS.items():
+        base = re.sub(r"\s*\(.*\)$", "", name).strip()
+        url = url.strip()
+        if not re.match(r"^https?://", url, re.I):
+            url = "https://" + url
+        if base and base not in links:
+            links[base] = url
+            added = True
+            say(f"+ About page: {base} links to {url}")
+    if added:
+        path.write_text(json.dumps(site, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return added
 
 
 def run_gallery(inbox, folder, prefix, items, label, quality=QUALITY):
@@ -308,6 +339,10 @@ def run_gallery(inbox, folder, prefix, items, label, quality=QUALITY):
             say(f"  ! could not read {src.name}: {err}")
             continue
         taken.add(name)
+        # "Website:" names the publication's own site, for the About page's links
+        website = meta.pop("website", None)
+        if website and meta.get("publication"):
+            NEW_OUTLETS.setdefault(meta["publication"], website)
         entry = {"image": f"/images/{folder}/{name}"}
         entry.update(meta)
         if side:
@@ -336,6 +371,7 @@ def main():
         path = ROOT / rel
         if changed or not path.exists():
             path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    add_outlet_links()
     import photo_rights  # noqa: E402
     photo_rights.apply_all()
     say("done" if (ch1 or ch2 or ch3) else "nothing new to publish")
