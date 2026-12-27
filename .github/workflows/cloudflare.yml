@@ -1,0 +1,68 @@
+name: Publish to Cloudflare
+
+# Copies the website to Cloudflare Pages (project rojan-shrestha-portfolio),
+# which serves it from Cloudflare's servers, including one in Kathmandu.
+# Runs after every change to main, and after "Publish new stories and photos"
+# saves an upload (a push made inside a workflow doesn't start other workflows,
+# so that one is caught here by workflow_run).
+#
+# Needs the repository secret CLOUDFLARE_API_TOKEN (a Cloudflare API token
+# with Account > Cloudflare Pages > Edit). Without it, this does nothing.
+on:
+  push:
+    branches: [main]
+    # uploads are deployed after "Publish new stories and photos" has processed them
+    paths-ignore:
+      - "stories/**"
+      - "singles/**"
+      - "tearsheet/**"
+  workflow_run:
+    workflows: ["Publish new stories and photos"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one deploy at a time; each one copies the newest main, so the last to run
+# always leaves the newest version online
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 90948841a685feb7def25d7f10ab1ac6
+    steps:
+      - name: Check for the Cloudflare key
+        id: key
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "No CLOUDFLARE_API_TOKEN secret yet, so there is nothing to do."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          ref: main
+
+      - name: Copy the website files to a clean folder
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+
+      - name: Send to Cloudflare
+        if: steps.key.outputs.ok == 'true'
+        run: >
+          npx --yes wrangler@4.125.0 pages deploy "$RUNNER_TEMP/site"
+          --project-name rojan-shrestha-portfolio --branch main
+          --commit-hash "$(git rev-parse HEAD)"
+          --commit-message "$(git log -1 --format=%s | cut -c1-200)"
