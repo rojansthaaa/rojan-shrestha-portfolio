@@ -326,6 +326,15 @@ def render(path, r):
     doc = fill(doc, "brandLink", f'<span class="brand-name">{esc(artist.get("nameDevanagari", name))}</span>'
                                  f'<span class="sr-only"> {esc(name)}</span>')
     doc = fill(doc, "homeHeading", esc(f"{name} \u2014 Photographer and photojournalist in Kathmandu, Nepal") if is_home else "")
+    # the home photo is written into the home page itself, so it starts loading
+    # straight away instead of waiting for the script and content/*.json
+    home_img = '<img id="homePhoto" src="" alt="">'
+    if is_home:
+        wh = jpeg_size(ROOT / HOME_IMAGE.lstrip("/"))
+        size = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
+        home_img = (f'<img id="homePhoto" src="{esc(HOME_IMAGE)}"{size} '
+                    f'alt="{esc(HOME_ALT)}" fetchpriority="high">')
+    doc = re.sub(r'<img id="homePhoto"[^>]*>', lambda m: home_img, doc, count=1)
     doc = fill(doc, "workHeading", esc(f"{name} \u2014 Work") if view == "work" else "")
     doc = fill(doc, "aboutHeading", esc(f"About {name}") if with_bio else "")
     # About: the bio's first sentence is the large statement, the rest sits below
