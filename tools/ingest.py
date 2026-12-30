@@ -187,7 +187,7 @@ def photo_units(folder):
 
 
 def next_number(images):
-    nums = [int(m.group(1)) for src in flat(images) if (m := re.search(r"_(\d+)\.jpg$", src))]
+    nums = [int(m.group(1)) for src in flat(images) if (m := re.search(r"_(\d+)(?:_v\d+)?\.jpg$", src))]
     return max(nums, default=0)
 
 

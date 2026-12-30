@@ -11,6 +11,9 @@ on:
       - "singles/**"
       - "tearsheet/**"
       - "content/site.json"
+      - "content/stories.json"
+      - "content/singles.json"
+      - "content/tearsheet.json"
   workflow_dispatch:
 
 permissions:

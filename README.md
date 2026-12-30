@@ -14,10 +14,12 @@ in place. The repo is public, which GitHub Pages requires for free
 hosting.
 
 The site is also mirrored at
-https://rojan-shrestha-portfolio.pages.dev (Cloudflare Pages) as a second
-host — that one does *not* auto-deploy on push; it's updated manually via
-`npx wrangler pages deploy .` after a change, kept mainly as a fallback
-since Netlify (the original host) hit a free-tier usage cap early on.
+https://rojan-shrestha-portfolio.pages.dev (Cloudflare Pages).
+`.github/workflows/cloudflare.yml` deploys it after every push and every
+publish run, from a clean `git archive` of `main`, once the repository has a
+`CLOUDFLARE_API_TOKEN` secret (until then the workflow skips itself). Never
+deploy the working folder (`wrangler pages deploy .`): it holds private
+files that are not in git.
 
 ## The upload app
 
@@ -41,8 +43,39 @@ below publishes them (2–3 minutes).
 - The app is `upload/index.html` and `upload/app.js`. It is not in the sitemap
   and asks search engines not to index it.
 
-The Cloudflare mirror is not updated by uploads (see above); deploy it by hand
-when it matters.
+## The edit panel
+
+**https://rojanshrestha.com/edit/** changes what is already on the website,
+from a Mac or a phone, with the same key as the upload app (one key per
+device serves both; the two apps link to each other at the top).
+
+- **What it changes:** the home photo and its description; the About and
+  Contact text (bio, facts, worked with, workshops, publication links, email,
+  phone, role, social links, rights note); every story (title, text, Google
+  description, section, design, captions, photo order by dragging, cover,
+  photos replaced, added or removed, or the whole story deleted); the Singles
+  and Tearsheet pages.
+- **Preview** shows the real website with the unsaved changes (in a frame;
+  `index.html` reads `parent.rsDraft` when it is inside `/edit/`, and counts
+  no visit in Google Analytics).
+- **Saving** reads the content again at the newest commit and applies only
+  what was changed here (a three-way merge), so an upload or another device's
+  change is never undone. If the same thing changed in both places, the panel
+  asks which to keep. Everything goes into one commit (`Edit: …`), and the
+  publish Action rebuilds the pages.
+- **Stories made with the upload app** also keep their title, text and
+  captions in `stories/<section>/<folder>/story.txt` and `captions.txt`
+  (`ingest.py` reads them on every run), so the panel changes those too, and a
+  change of section moves the folder.
+- **Photos** are made on the device: 1600px JPG (tearsheets at higher
+  quality), which also leaves out the camera's location data. A replaced photo
+  gets a new name (`…_v2.jpg`) so no one is shown the old one from a cache;
+  photo files nothing points at any more are deleted in the same commit.
+- **Recent changes** lists the last edits and uploads; **Undo** on an edit
+  makes a new commit that reverses it (later changes stay).
+- The panel is `edit/index.html`, `edit/app.js` and
+  `edit/manifest.webmanifest`. Like the upload app it is not linked from the
+  site, not in the sitemap and asks search engines not to index it.
 
 ## Adding stories and photos (no code)
 
@@ -54,9 +87,10 @@ in `stories/README.md` and `singles/README.md`. The scripts behind it are
 
 ## Editing content
 
-There's no admin panel — edit `content/site.json` directly (artist info,
-about text, contact details, social links, piece titles) and add/remove
-files under `images/` or `models/`. Commit and push, and the live site at
+The edit panel (above) covers the everyday changes. Everything can still be
+edited by hand: `content/site.json` (artist info, about text, contact details,
+social links, the hand-built pieces) and the files under `images/` or
+`models/`. Commit and push, and the live site at
 rojanshrestha.com rebuilds automatically within about a minute:
 
 ```
@@ -126,6 +160,7 @@ then open `http://localhost:8000`.
 ```
 index.html            the site (fetches content/site.json)
 content/site.json      all editable text content
+upload/  edit/         the upload app and the edit panel (no server; GitHub's API)
 images/                real photo files, organized per piece
 models/                3D scans (.glb), for pieces that have one
 CNAME                  custom domain for GitHub Pages — do not remove

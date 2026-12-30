@@ -1,0 +1,14 @@
+{
+  "name": "Rojan Shrestha · Edit",
+  "short_name": "Edit",
+  "description": "Change the text and photos on rojanshrestha.com",
+  "start_url": "/edit/",
+  "scope": "/edit/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

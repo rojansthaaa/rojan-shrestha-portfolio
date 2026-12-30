@@ -12,10 +12,18 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGDVCS7HG"></script>
 <script>
+  // inside the Edit panel's preview (rojanshrestha.com/edit/) the site is drawn with
+  // changes that aren't saved yet; that isn't a visit, so nothing is counted
+  var rsPreview = (function () {
+    try { return window.parent !== window && !!window.parent.rsDraft && window.parent.location.pathname.indexOf('/edit/') === 0; }
+    catch (e) { return false; }
+  })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-2BGDVCS7HG');
+  if (!rsPreview) {
+    gtag('js', new Date());
+    gtag('config', 'G-2BGDVCS7HG');
+  }
 </script>
 
 <title>Bitter Sugar | Rojan Shrestha</title>
@@ -1397,7 +1405,7 @@
       gaInitialLoad = false;
       return;
     }
-    if (typeof gtag === 'function') {
+    if (typeof gtag === 'function' && !window.rsPreview) {
       gtag('event', 'page_view', {
         page_path: location.pathname,
         page_location: location.href,
@@ -2530,13 +2538,18 @@
   // optional files kept up to date by the upload system (stories/ and singles/ folders)
   const optionalJson = (url, fallback) =>
     fetch(url, { cache: 'no-store' }).then(res => (res.ok ? res.json() : fallback)).catch(() => fallback);
+  // the Edit panel's preview hands over the content with its unsaved changes
+  const draft = window.rsPreview ? window.parent.rsDraft : null;
+  const fromDraft = (name, load) => (draft && draft[name] != null
+    ? Promise.resolve(JSON.parse(JSON.stringify(draft[name])))
+    : load());
 
   Promise.all([
-    fetch('/content/site.json', { cache: 'no-store' }).then(res => res.json()),
+    fromDraft('site.json', () => fetch('/content/site.json', { cache: 'no-store' }).then(res => res.json())),
     optionalJson('/content/seo.json', {}),
-    optionalJson('/content/stories.json', []),
-    optionalJson('/content/singles.json', []),
-    optionalJson('/content/tearsheet.json', [])
+    fromDraft('stories.json', () => optionalJson('/content/stories.json', [])),
+    fromDraft('singles.json', () => optionalJson('/content/singles.json', [])),
+    fromDraft('tearsheet.json', () => optionalJson('/content/tearsheet.json', []))
   ])
     .then(([site, seoData, stories, extraSingles, extraTearsheet]) => {
       seo = seoData;

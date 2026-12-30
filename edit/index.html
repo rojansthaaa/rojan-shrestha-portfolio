@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Edit · Rojan Shrestha</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/edit/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Edit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #141414;
+    --muted: #8a8a8a;
+    --soft: #c9c9c5;
+    --line: #e9e9e9;
+    --paper: #f6f6f4;
+    --red: #b3261e;
+    --amber: #9a6700;
+    --pad-x: clamp(20px, 5vw, 64px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 0 calc(var(--pad-x) + env(safe-area-inset-right, 0px)) calc(110px + env(safe-area-inset-bottom, 0px)) calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+  }
+  body.previewing { overflow: hidden; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* the same small capitals as the website's corner links */
+  .caps, .tab, .link, .primary, .danger, .ptools button, .addrow, .back {
+    font-size: 0.94rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ptools button, .addrow { font-size: 12.5px; }
+  /* the small grey labels of the About page */
+  .lbl {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .top {
+    display: flex;
+    align-items: baseline;
+    gap: 26px;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: calc(clamp(24px, 4vw, 44px) + env(safe-area-inset-top, 0px)) 0 clamp(30px, 5vw, 46px);
+  }
+  .brand {
+    font-family: "Noto Serif Devanagari", Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .brand:hover { color: var(--ink); }
+  .tab { color: var(--soft); text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid transparent; transition: color 0.2s ease; }
+  .tab:hover { color: var(--muted); }
+  .tab.on { color: var(--ink); border-color: var(--ink); }
+  .top .right { margin-left: auto; }
+  .link { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
+  .link:hover, .link:focus-visible { color: var(--ink); }
+  .link:disabled { opacity: 0.4; cursor: default; }
+
+  main { max-width: 880px; margin: 0 auto; }
+  .lead { margin: 0 0 8px; font-size: clamp(22px, 3vw, 28px); font-weight: 300; line-height: 1.25; letter-spacing: -0.01em; }
+  .note { margin: 0 0 30px; font-size: 13px; color: var(--muted); }
+  .small { font-size: 13px; color: var(--muted); }
+  .back { display: inline-block; margin: 0 0 22px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  h2.lbl { margin: 46px 0 6px; }
+  .msg { font-size: 13px; color: var(--muted); }
+  .msg.err { color: var(--red); }
+
+  /* ---------- fields ---------- */
+  .field { display: block; margin: 0 0 24px; }
+  input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="password"], textarea, select {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-size: 16px;            /* 16px or more: phones don't zoom in on the field */
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #dcdcd8;
+    border-radius: 0;
+    padding: 6px 0 8px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  textarea { resize: vertical; min-height: 38px; line-height: 1.5; field-sizing: content; }
+  select {
+    padding-right: 24px;
+    background: no-repeat right 2px center / 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a'/%3E%3C/svg%3E");
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+  ::placeholder { color: #b9b9b5; opacity: 1; }
+  input[type="radio"] { accent-color: var(--ink); width: 15px; height: 15px; margin: 0; }
+  /* a field that differs from what is on the website now */
+  .field.changed .lbl::after { content: " · changed"; color: var(--ink); }
+  .field.changed input, .field.changed textarea, .field.changed select { border-bottom-color: var(--ink); background: #fffbe6; }
+  .field.bare > .lbl { display: none; }
+  .hint { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .hint.warn { color: var(--amber); }
+  .hint.err { color: var(--red); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; }
+  .choice { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-top: 6px; }
+  .choice label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+
+  /* lists of lines: facts, worked with, workshops, links */
+  .lines { list-style: none; margin: 0; padding: 0; }
+  .lines li { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 12px; align-items: end; }
+  .lines li .field { margin-bottom: 14px; }
+  .lines .ws { display: grid; grid-template-columns: 1.5fr 1.1fr 0.5fr 1.2fr; gap: 0 22px; }
+  .lines .ol { display: grid; grid-template-columns: 0.8fr 1.4fr; gap: 0 22px; }
+  .x { width: 28px; height: 34px; margin-bottom: 14px; font-size: 18px; color: var(--soft); transition: color 0.2s ease; }
+  .x:hover { color: var(--red); }
+  .addrow { display: inline-block; margin: 0 0 30px; color: var(--muted); }
+  .addrow:hover { color: var(--ink); }
+
+  /* ---------- the list of everything ---------- */
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { border-top: 1px solid var(--line); }
+  .rows li:last-child { border-bottom: 1px solid var(--line); }
+  .rows a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 12px 0; text-decoration: none; }
+  .rows a:hover .t { color: var(--muted); }
+  .rows img, .rows .ph { display: block; width: 64px; height: 64px; object-fit: cover; background: var(--paper); }
+  .rows .t { font-size: 17px; transition: color 0.2s ease; }
+  .rows .s { font-size: 13px; color: var(--muted); }
+  .rows .go { color: var(--soft); font-size: 18px; }
+  .rows .dirty { color: var(--ink); }
+  .empty { padding: 12px 0; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* ---------- photos ---------- */
+  .sechead { display: flex; align-items: baseline; gap: 18px; margin: 46px 0 6px; }
+  .sechead .lbl { margin: 0; }
+  .sechead .addrow { margin: 0 0 0 auto; }
+  .box { background: var(--paper); padding: 12px 16px; font-size: 13px; color: #555; margin: 8px 0 18px; }
+  .photos { list-style: none; margin: 0; padding: 0; }
+  .photo { display: grid; grid-template-columns: 26px 132px minmax(0, 1fr); gap: 16px 22px; padding: 18px 0; border-top: 1px solid var(--line); background: #fff; }
+  .photo:last-child { border-bottom: 1px solid var(--line); }
+  .photo.pair { grid-template-columns: 26px 132px minmax(0, 1fr); }
+  .grip {
+    width: 26px; height: 60px; margin-top: 36px;
+    color: var(--soft); font-size: 18px; line-height: 1; letter-spacing: -2px;
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: color 0.2s ease;
+  }
+  .grip:hover, .grip:focus-visible { color: var(--ink); }
+  .thumbs { display: grid; gap: 10px; align-content: start; }
+  .thumb img { display: block; width: 132px; height: 132px; object-fit: contain; background: var(--paper); }
+  .photos.tear .thumb img { object-fit: cover; object-position: top; }
+  .thumb .num { display: block; margin-top: 7px; font-size: 10.5px; letter-spacing: 0.14em; }
+  .tag { display: inline-block; margin: 6px 6px 0 0; padding: 1px 7px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--line); color: var(--muted); }
+  .tag.cover { border-color: var(--ink); color: var(--ink); }
+  .tag.new { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .pfields > .one + .one { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .pfields .field { margin-bottom: 14px; }
+  .ptools { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; }
+  .ptools button { color: var(--muted); transition: color 0.2s ease; }
+  .ptools button:hover { color: var(--ink); }
+  .ptools .del { color: var(--red); opacity: 0.85; }
+  .ptools .del:hover { color: var(--red); opacity: 1; }
+  .ptools button:disabled { opacity: 0.3; cursor: default; }
+  .photo.lifted { position: relative; z-index: 5; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14); border-color: transparent; }
+  .dropline { height: 2px; background: var(--ink); margin: -1px 0; list-style: none; }
+  body.dragging, body.dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+  .file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* ---------- the bar at the bottom ---------- */
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: flex; align-items: center; gap: 26px;
+    padding: 16px calc(var(--pad-x) + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .savebar .what { margin-right: auto; font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .savebar .what.err { color: var(--red); white-space: normal; }
+  .primary { background: var(--ink); color: #fff; padding: 15px 28px 14px; transition: opacity 0.2s ease; }
+  .primary:disabled { opacity: 0.3; cursor: default; }
+  .danger { background: var(--red); color: #fff; padding: 14px 22px 13px; }
+
+  /* ---------- saving ---------- */
+  .stages { list-style: none; margin: 22px 0 22px; padding: 0; }
+  .stages li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 6px 0; color: var(--soft); }
+  .stages li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: currentColor; }
+  .stages li.active, .stages li.done { color: var(--ink); }
+  .stages li.active::before { animation: pulse 1.2s ease-in-out infinite; }
+  .stages li.done::before { content: "✓"; width: auto; height: auto; margin-top: 0; border-radius: 0; background: none; font-size: 13px; }
+  .stages li.fail { color: var(--red); }
+  .stages .detail { display: block; font-size: 12px; color: var(--muted); }
+  @keyframes pulse { 50% { opacity: 0.2; } }
+  .result { margin: 0 0 22px; }
+  .result a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .result .err { color: var(--red); font-size: 14px; }
+  .result .err a { color: var(--ink); }
+  .conflicts { list-style: none; margin: 0 0 24px; padding: 0; }
+  .conflicts li { padding: 16px 0; border-top: 1px solid var(--line); }
+  .conflicts .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .conflicts .opt { text-align: left; border: 1px solid var(--line); padding: 12px 14px; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+  .conflicts .opt.pick { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  #progress #doneBtn { display: inline-block; margin-top: 26px; }
+  #conflictBox + #doneBtn { margin-top: 22px; }
+
+  /* ---------- recent changes ---------- */
+  .hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .hist li:last-child { border-bottom: 1px solid var(--line); }
+  .hist .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist .st { color: var(--muted); white-space: nowrap; font-size: 12.5px; }
+  .hist .link { font-size: 12px; }
+
+  /* ---------- dialogs ---------- */
+  .dialog-wrap { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 20, 20, 0.28); }
+  .dialog { width: min(470px, 100%); max-height: 90vh; overflow: auto; background: #fff; padding: 32px 34px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2); }
+  .dialog .q { margin: 0 0 12px; font-size: 20px; font-weight: 300; line-height: 1.3; }
+  .dialog p { margin: 0 0 12px; }
+  .dialog .btns { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 24px; }
+
+  /* ---------- preview ---------- */
+  .preview { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #fff; }
+  .pv-bar { display: flex; align-items: center; gap: 22px; padding: calc(12px + env(safe-area-inset-top, 0px)) 22px 12px; background: var(--ink); color: #fff; }
+  .pv-bar .what { margin-right: auto; font-size: 13px; color: #b5b5b5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pv-bar .link { color: #d0d0d0; }
+  .pv-bar .link:hover { color: #fff; }
+  .pv-bar .primary { background: #fff; color: var(--ink); padding: 11px 18px 10px; }
+  .preview iframe { flex: 1; width: 100%; border: 0; }
+
+  /* ---------- connect ---------- */
+  .steps { margin: 18px 0 30px; padding-left: 20px; }
+  .steps li { margin-bottom: 8px; padding-left: 4px; }
+  .connect-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .settings p { margin: 0 0 10px; }
+  .settings .field { margin-bottom: 30px; }
+
+  @media (max-width: 600px) {
+    .top { gap: 18px; }
+    .two, .lines .ws, .lines .ol { grid-template-columns: minmax(0, 1fr); }
+    .lines .ws { padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 14px; }
+    .lines .ws .field.bare > .lbl, .lines .ol .field.bare > .lbl { display: block; }
+    /* photo rows: the photo above its fields */
+    .photo, .photo.pair { grid-template-columns: 24px minmax(0, 1fr); gap: 12px 12px; }
+    .photo > .grip { grid-row: 1 / span 2; width: 24px; margin-top: 30px; }
+    .photo > .thumbs { display: flex; flex-wrap: wrap; gap: 12px; }
+    .photo > .pfields { grid-column: 2; }
+    .thumb img { width: 120px; height: 120px; }
+    .thumb .num { display: inline-block; margin-right: 8px; }
+    /* the bar: what changed on one line, the buttons below it */
+    .savebar { flex-wrap: wrap; gap: 8px 22px; padding-top: 12px; }
+    .savebar .what { flex: 1 0 100%; margin: 0; }
+    .savebar .primary { margin-left: auto; padding: 13px 20px 12px; white-space: nowrap; }
+    .savebar .hide-s { display: none; }
+    body { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+    .pv-bar { gap: 14px; padding-left: 14px; padding-right: 14px; }
+    .pv-bar .what { display: none; }
+    .pv-bar .caps.label { margin-right: auto; }
+    .conflicts .opts { grid-template-columns: minmax(0, 1fr); }
+    .hist li { grid-template-columns: minmax(0, 1fr) auto; }
+    .hist .st { grid-column: 1; }
+    .hist .link { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/" target="_blank" rel="noopener">रोजन श्रेष्ठ</a>
+  <a class="tab" href="/upload/">Upload</a>
+  <a class="tab on" href="/edit/" aria-current="page">Edit</a>
+  <button class="link right" id="settingsBtn" type="button" hidden>Settings</button>
+</header>
+
+<main>
+
+  <!-- first visit on a device: connect it to GitHub (the same key as the Upload app) -->
+  <section id="connect" hidden>
+    <h1 class="lead">Connect this device to your website</h1>
+    <p>This app saves your changes to the website’s GitHub repository, and GitHub publishes them. It needs a key from GitHub. You make it once on each device, and the Upload app on the same device uses it too.</p>
+    <ol class="steps">
+      <li>Open <a id="tokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s page for a new key</a>, and sign in if asked.</li>
+      <li><b>Token name:</b> Website upload app. <b>Expiration:</b> a year, or what you like.</li>
+      <li><b>Repository access:</b> Only select repositories → <i>rojan-shrestha-portfolio</i>.</li>
+      <li><b>Permissions:</b> Repository permissions → <b>Contents</b> → <i>Read and write</i>.</li>
+      <li>Click <b>Generate token</b>, copy it and paste it here.</li>
+    </ol>
+    <label class="field"><span class="lbl">Key from GitHub</span>
+      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <div class="connect-bar">
+      <button class="primary" id="connectBtn" type="button">Connect</button>
+      <span class="msg" id="connectMsg" role="status"></span>
+    </div>
+    <p class="small">The key stays on this device only. Don’t connect a computer other people use. You can cancel the key on GitHub at any time.</p>
+  </section>
+
+  <!-- the editor: one screen at a time, drawn by app.js -->
+  <section id="screen" hidden></section>
+
+  <!-- saving -->
+  <section id="progress" hidden aria-live="polite">
+    <span class="lbl" id="progressWhat"></span>
+    <h1 class="lead" id="progressTitle">Saving your changes</h1>
+    <ol class="stages" id="stages"></ol>
+    <div class="result" id="result"></div>
+    <div id="conflictBox" hidden>
+      <p>The same thing was changed somewhere else since you started, for example on another device. Choose which version to keep, then save again.</p>
+      <ol class="conflicts" id="conflicts"></ol>
+      <button class="primary" id="resolveBtn" type="button">Save again</button>
+    </div>
+    <button class="link" id="doneBtn" type="button" hidden>Keep editing</button>
+  </section>
+
+  <section class="settings" id="settings" hidden>
+    <h1 class="lead">Settings</h1>
+    <div class="field">
+      <span class="lbl">Website</span>
+      <p>This device saves to <a id="repoLink" href="#" target="_blank" rel="noopener"></a>, which publishes <a href="https://rojanshrestha.com" target="_blank" rel="noopener">rojanshrestha.com</a>.</p>
+    </div>
+    <div class="field">
+      <span class="lbl">Use it as an app</span>
+      <p>On a Mac, in Safari: <b>File → Add to Dock</b>.<br>On an iPhone, in Safari: <b>Share → Add to Home Screen</b>.</p>
+    </div>
+    <div class="field">
+      <span class="lbl">Key</span>
+      <p>The key from GitHub is kept on this device only, and the Upload app uses the same one. To stop this device changing the website, disconnect it. To stop every device, delete the key on GitHub.</p>
+      <p><button class="link" id="disconnectBtn" type="button">Disconnect this device</button>
+        &nbsp;·&nbsp; <a class="link" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Your keys on GitHub</a></p>
+    </div>
+    <button class="link" id="closeSettings" type="button">← Back</button>
+  </section>
+
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <span class="what" id="saveWhat" role="status"></span>
+  <button class="link hide-s" id="discardBtn" type="button">Undo all</button>
+  <button class="link" id="previewBtn" type="button">Preview</button>
+  <button class="primary" id="saveBtn" type="button" disabled>Save changes</button>
+</div>
+
+<div class="preview" id="preview" hidden>
+  <div class="pv-bar">
+    <span class="caps label">Preview</span>
+    <span class="what" id="pvWhat"></span>
+    <button class="link" id="pvBack" type="button">← Keep editing</button>
+    <button class="primary" id="pvSave" type="button">Save changes</button>
+  </div>
+  <iframe id="pvFrame" title="Preview of the website with your changes"></iframe>
+</div>
+
+<div class="dialog-wrap" id="dialog" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgQ">
+    <span class="lbl" id="dlgLbl"></span>
+    <p class="q" id="dlgQ"></p>
+    <div id="dlgBody"></div>
+    <div class="btns">
+      <button class="primary" id="dlgYes" type="button"></button>
+      <button class="link" id="dlgNo" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<input class="file-hidden" id="fileInput" type="file" accept="image/*,.heic,.heif" tabindex="-1" aria-hidden="true">
+
+<script src="/edit/app.js"></script>
+</body>
+</html>

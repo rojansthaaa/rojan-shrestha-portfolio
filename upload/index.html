@@ -47,7 +47,7 @@
   }
 
   /* the same small capitals as the website's corner links */
-  .caps, .app-name, .link, .primary, .modes button, .drop-big, .result a {
+  .caps, .tab, .link, .primary, .modes button, .drop-big, .result a {
     font-size: 0.94rem;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -83,6 +83,10 @@
   }
   .brand:hover { color: var(--ink); }
   .top .link { margin-left: auto; }
+  /* Upload · Edit: the two apps, one key */
+  .tab { color: var(--soft); text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid transparent; transition: color 0.2s ease; }
+  .tab:hover { color: var(--muted); }
+  .tab.on { color: var(--ink); border-color: var(--ink); }
   .link { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
   .link:hover, .link:focus-visible { color: var(--ink); }
 
@@ -247,7 +251,8 @@
 
 <header class="top">
   <a class="brand" href="/" target="_blank" rel="noopener">रोजन श्रेष्ठ</a>
-  <span class="app-name">Upload</span>
+  <a class="tab on" href="/upload/" aria-current="page">Upload</a>
+  <a class="tab" href="/edit/">Edit</a>
   <button class="link" id="settingsBtn" type="button" hidden>Settings</button>
 </header>
 
