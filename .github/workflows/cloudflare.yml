@@ -6,6 +6,9 @@ name: Publish to Cloudflare
 # saves an upload (a push made inside a workflow doesn't start other workflows,
 # so that one is caught here by workflow_run).
 #
+# It also carries the sign-in service of the Upload and Edit apps
+# (tools/signin/signin.js, sent as the Pages Function functions/signin/[[path]].js).
+#
 # Needs the repository secret CLOUDFLARE_API_TOKEN (a Cloudflare API token
 # with Account > Cloudflare Pages > Edit). Without it, this does nothing.
 on:
@@ -56,13 +59,16 @@ jobs:
       - name: Copy the website files to a clean folder
         if: steps.key.outputs.ok == 'true'
         run: |
-          mkdir -p "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site" "$RUNNER_TEMP/fn/functions/signin"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          cp tools/signin/signin.js "$RUNNER_TEMP/fn/functions/signin/[[path]].js"
 
       - name: Send to Cloudflare
         if: steps.key.outputs.ok == 'true'
+        # run from the folder holding functions/, so the sign-in service goes too
         run: >
           npx --yes wrangler@4.125.0 pages deploy "$RUNNER_TEMP/site"
+          --cwd "$RUNNER_TEMP/fn"
           --project-name rojan-shrestha-portfolio --branch main
           --commit-hash "$(git rev-parse HEAD)"
           --commit-message "$(git log -1 --format=%s | cut -c1-200)"

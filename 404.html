@@ -9,15 +9,19 @@
 <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGDVCS7HG"></script>
 <script>
   // inside the Edit panel's preview (rojanshrestha.com/edit/) the site is drawn with
-  // changes that aren't saved yet; that isn't a visit, so nothing is counted
+  // changes that aren't saved yet. That isn't a visit, so nothing is counted, and no
+  // script from another website may run there, next to the signed-in editor.
   var rsPreview = (function () {
     try { return window.parent !== window && !!window.parent.rsDraft && window.parent.location.pathname.indexOf('/edit/') === 0; }
     catch (e) { return false; }
   })();
+  if (rsPreview) document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'unsafe-inline\'; connect-src \'self\' blob:; object-src \'none\'; worker-src \'none\'; frame-src \'none\'">');
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGDVCS7HG"></script>
+<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   if (!rsPreview) {
@@ -624,6 +628,7 @@
     display: block;
   }
 
+  .piece-model-note { margin: 0; padding: 18vh 20px; text-align: center; font-size: 13px; color: #8a8a8a; }
   .piece-model-wrap {
     width: 100%;
   }
@@ -1207,6 +1212,7 @@
 
   // load the 3D viewer only when a story with a 3D scan is opened
   function loadModelViewer() {
+    if (window.rsPreview) return;   // comes from unpkg.com: not in the Edit panel's preview
     if (window.customElements && customElements.get('model-viewer')) return;
     if (document.getElementById('modelViewerScript')) return;
     const s = document.createElement('script');
@@ -1229,6 +1235,14 @@
     viewer.setAttribute('interaction-prompt', 'none');
     viewer.setAttribute('bounds', 'tight');
     if (cameraOrbit) viewer.setAttribute('camera-orbit', cameraOrbit);
+    // the Edit panel's preview loads no 3D viewer (it comes from unpkg.com): a note instead
+    if (window.rsPreview) {
+      const note = document.createElement('p');
+      note.className = 'piece-model-note';
+      note.textContent = 'The 3D scan shows here on the live website.';
+      wrap.appendChild(note);
+      viewer.style.display = 'none';
+    }
     wrap.appendChild(viewer);
     return wrap;
   }

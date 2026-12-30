@@ -5,10 +5,10 @@
  * The "Publish new stories and photos" GitHub Action then shrinks them, adds
  * them to the site and rebuilds the pages, and GitHub Pages publishes it.
  *
- * There is no server: the browser talks to GitHub's API with a key the owner
- * makes once on each device (a fine-grained token with Contents: read and
- * write on this one repository). The key is kept in this device's browser
- * storage only.
+ * There is no server for the photos: the browser talks to GitHub's API itself.
+ * The owner signs in with GitHub (apps/signin.js); the key that gives works only
+ * on this repository, only for his account, and ends after 8 hours, when the tab
+ * closes, or with Sign out.
  */
 (() => {
   'use strict';
@@ -23,9 +23,6 @@
   // 1600px copies from these
   const SIZES = { photo: { side: 2400, quality: 0.9 }, tearsheet: { side: 3200, quality: 0.92 } };
   const SEND_AS_IS = 6 * 1024 * 1024;   // a JPG or PNG already this small (and no wider than above) is sent untouched
-  const TOKEN_PAGE = 'https://github.com/settings/personal-access-tokens/new'
-    + '?name=Website+upload+app&description=Upload+app+for+rojanshrestha.com'
-    + '&target_name=rojansthaaa&expires_in=365&contents=write';
 
   const MODES = {
     story: { kind: 'photo', note: 'A new story for the Projects or Editorial page. The photos appear in this order.' },
@@ -60,20 +57,19 @@
     return m ? Math.max(max, Number(m[1])) : max;
   }, 0);
 
-  // ---------- settings, kept on this device only ----------
-  const store = {
-    read() { try { return JSON.parse(localStorage.getItem('rs-upload') || '{}'); } catch (e) { return {}; } },
-    write(v) { try { localStorage.setItem('rs-upload', JSON.stringify(v)); return true; } catch (e) { return false; } },
-    clear() { try { localStorage.removeItem('rs-upload'); } catch (e) { /* nothing stored */ } },
-  };
-  const settings = Object.assign({ repo: DEFAULT_REPO, token: '' }, store.read());
+  // ---------- signed in? (apps/signin.js; shared with the Edit app) ----------
+  const Auth = window.RSAuth;
+  const settings = { repo: DEFAULT_REPO };
+  const signedOut = () => Object.assign(new Error('Your sign-in has ended (it lasts 8 hours). Sign in again.'), { status: 401, signedOut: true });
   const repoPath = (rest = '') => `/repos/${settings.repo}${rest}`;
   const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
   // ---------- GitHub ----------
   async function gh(path, { method = 'GET', body } = {}) {
     const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-    if (settings.token) headers.Authorization = 'Bearer ' + settings.token;
+    const key = Auth.token();
+    if (!key) throw signedOut();
+    headers.Authorization = 'Bearer ' + key;
     if (body) headers['Content-Type'] = 'application/json';
     for (let attempt = 0; ; attempt++) {
       let res;
@@ -90,6 +86,7 @@
         continue;
       }
       if (res.status >= 500 && attempt < 4) { await sleep(2500 * (attempt + 1)); continue; }
+      if (res.status === 401) throw signedOut();
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         const err = new Error(data.message || `GitHub answered ${res.status}`);
@@ -145,55 +142,44 @@
   // ---------- screens ----------
   let settingsOpen = false;
   function showScreen() {
-    const on = !!settings.token;
+    const on = !!Auth.session();
     $('#connect').hidden = on;
     $('#app').hidden = !on || settingsOpen;
     $('#settings').hidden = !on || !settingsOpen;
-    $('#settingsBtn').hidden = !on || settingsOpen;
+    $('#acct').hidden = !on;
+    $('#settingsBtn').hidden = settingsOpen;
     $('#recent').hidden = !on;
     $('#repoLink').textContent = 'github.com/' + settings.repo;
     $('#repoLink').href = 'https://github.com/' + settings.repo;
+    $('#whoAmI').textContent = Auth.login();
+    $('#untilTime').textContent = Auth.until();
   }
 
-  // ---------- connect ----------
-  $('#tokenLink').href = TOKEN_PAGE;
-  $('#connectBtn').addEventListener('click', async () => {
-    const key = $('#tokenInput').value.trim();
-    const msg = $('#connectMsg');
-    if (!key) { say(msg, 'Paste the key from GitHub first.', true); return; }
-    say(msg, 'Checking the key with GitHub…');
-    $('#connectBtn').disabled = true;
-    const before = settings.token;
-    settings.token = key;
-    try {
-      await gh(repoPath());
-      // a tiny test write that changes nothing on the website: proves the key may save files
-      await gh(repoPath('/git/blobs'), { method: 'POST', body: { content: 'upload app check', encoding: 'utf-8' } });
-    } catch (e) {
-      settings.token = before;
-      $('#connectBtn').disabled = false;
-      if (e.status === 401) say(msg, 'GitHub didn’t accept this key. Copy it again and paste it here.', true);
-      else if (e.status === 403 || e.status === 404) say(msg, 'This key can’t save to the website. Give it Contents: Read and write for rojan-shrestha-portfolio, then try again.', true);
-      else say(msg, e.message, true);
-      return;
-    }
-    $('#connectBtn').disabled = false;
-    $('#tokenInput').value = '';
-    say(msg, store.write(settings) ? '' : 'Connected for now. This browser can’t remember the key, so paste it again next time.');
-    showScreen();
-    loadLists();
-    loadRecent();
+  // ---------- sign in ----------
+  $('#signInBtn').addEventListener('click', () => {
+    $('#signInBtn').disabled = true;
+    say($('#signInMsg'), 'Going to GitHub…');
+    Auth.signIn('');
   });
-
   $('#settingsBtn').addEventListener('click', () => { settingsOpen = true; showScreen(); });
   $('#closeSettings').addEventListener('click', () => { settingsOpen = false; showScreen(); });
-  $('#disconnectBtn').addEventListener('click', () => {
+  $('#signOutBtn').addEventListener('click', async () => {
     if (state.busy) return;
-    if (!confirm('Disconnect this device? You’ll need a key from GitHub to connect it again.')) return;
-    settings.token = '';
-    store.clear();
+    if (state.items.length && !confirm('Sign out? The photos you’ve added here aren’t published yet and will be lost.')) return;
+    await Auth.signOut();
+    signedOutScreen('You’re signed out.');
+  });
+  function signedOutScreen(message, isError) {
     settingsOpen = false;
+    $('#signInBtn').disabled = false;
+    say($('#signInMsg'), message || '', isError);
     showScreen();
+  }
+  // coming back to the app after the sign-in has ended
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !state.busy && $('#connect').hidden && !Auth.session()) {
+      signedOutScreen('Your sign-in has ended (it lasts 8 hours). Sign in again.');
+    }
   });
 
   // ---------- what to add ----------
@@ -268,7 +254,7 @@
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => {
     e.preventDefault();
-    if (!state.busy && settings.token && !$('#app').hidden && e.dataTransfer) addFiles(e.dataTransfer.files);
+    if (!state.busy && Auth.session() && !$('#app').hidden && e.dataTransfer) addFiles(e.dataTransfer.files);
   });
 
   function addFiles(fileList) {
@@ -795,8 +781,8 @@
     box.textContent = '';
     const p = el('p', 'err');
     let text = e.message || 'Something went wrong.';
-    if (e.status === 401) text = 'GitHub no longer accepts this device’s key (it may have expired). Open Settings, disconnect, and connect again with a new key.';
-    else if (e.status === 403 || e.status === 404) text = 'This key can’t save to the website. It needs Contents: Read and write for rojan-shrestha-portfolio.';
+    if (e.status === 401) text = 'Your sign-in has ended (it lasts 8 hours). Open the app again and sign in.';
+    else if (e.status === 403 || e.status === 404) text = 'GitHub didn’t allow this upload. The website’s GitHub App needs Contents: Read and write on rojan-shrestha-portfolio.';
     p.textContent = text + (state.saved ? '' : ' Nothing was changed; your photos are still here, so you can press Publish again.');
     if (e.url) {
       p.append(' ');
@@ -852,9 +838,13 @@
 
   // ---------- start ----------
   setMode('story');
-  showScreen();
-  if (settings.token) {
-    loadLists();
-    loadRecent();
-  }
+  (async () => {
+    const back = await Auth.finish();
+    if (back && back.error) say($('#signInMsg'), back.error, true);
+    showScreen();
+    if (Auth.session()) {
+      loadLists();
+      loadRecent();
+    }
+  })();
 })();

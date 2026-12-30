@@ -19,7 +19,42 @@ https://rojan-shrestha-portfolio.pages.dev (Cloudflare Pages).
 publish run, from a clean `git archive` of `main`, once the repository has a
 `CLOUDFLARE_API_TOKEN` secret (until then the workflow skips itself). Never
 deploy the working folder (`wrangler pages deploy .`): it holds private
-files that are not in git.
+files that are not in git. The deploy also carries the apps' sign-in service
+(below) as a Pages Function: `tools/signin/signin.js` is copied to
+`functions/signin/[[path]].js` in a separate folder, and wrangler runs from
+there (`--cwd`).
+
+## Signing in to the apps
+
+The upload app and the edit panel have no keys to paste: the owner signs in
+with GitHub.
+
+- **Sign in with GitHub** goes to GitHub's own sign-in page (password and
+  two-step code), which always asks which account to use. Only the account
+  `rojansthaaa` is let in; any other account is refused and the key GitHub gave
+  it is cancelled at once.
+- The key is a GitHub App user token: it works only where the GitHub App
+  *Rojan Shrestha website* is installed (this repository only), with Contents:
+  read and write and Actions: read, and it can't change workflow files. It ends
+  after 8 hours, when the tab closes (it is kept in `sessionStorage`), or at
+  once with **Sign out**, which cancels it at GitHub.
+- GitHub needs the app's client secret to hand out a key, and that must never
+  be in a web page, so a small service on Cloudflare does that one step:
+  `tools/signin/signin.js`, a Pages Function of the project
+  rojan-shrestha-portfolio, at
+  https://rojan-shrestha-portfolio.pages.dev/signin/. Its client secret is set
+  in the Cloudflare dashboard (the project's Settings → Variables and Secrets,
+  `CLIENT_SECRET`, type Secret); the client ID is in the file. It stores
+  nothing. It signs each sign-in's `state` and binds it to the PKCE challenge,
+  so a script elsewhere on the website can't skip GitHub's account question.
+- The browser side is `apps/signin.js`, shared by both apps.
+- The edit panel's preview shows the website inside the panel; there, the
+  website runs no scripts from other sites (no Google Analytics, no 3D viewer
+  from unpkg.com: a note stands in for the 3D scan), so nothing from outside
+  runs next to the signed-in editor.
+- If a sign-in ends while the edit panel has unsaved changes, they are kept
+  for the same tab (photos in IndexedDB, each checked against its SHA-256
+  fingerprint) and come back after signing in again.
 
 ## The upload app
 
@@ -28,11 +63,7 @@ single photographs or tearsheets, from a Mac or a phone. It works on its own:
 it saves the photos into this repository through GitHub's API, and the Action
 below publishes them (2–3 minutes).
 
-- **First time on each device:** make a key on GitHub (Settings → Developer
-  settings → Fine-grained tokens → Generate new token; repository access: only
-  `rojan-shrestha-portfolio`; permissions: Contents → Read and write) and paste
-  it into the app. The key stays in that device's browser only. Delete the key
-  on GitHub to stop a device.
+- **Sign in with GitHub** (see above).
 - **As an app:** in Safari on a Mac, *File → Add to Dock*; on an iPhone,
   *Share → Add to Home Screen*.
 - Photos are made smaller on the device (longest side 2400px, tearsheets
@@ -46,8 +77,8 @@ below publishes them (2–3 minutes).
 ## The edit panel
 
 **https://rojanshrestha.com/edit/** changes what is already on the website,
-from a Mac or a phone, with the same key as the upload app (one key per
-device serves both; the two apps link to each other at the top).
+from a Mac or a phone, signed in the same way as the upload app (one sign-in
+in a tab serves both; the two apps link to each other at the top).
 
 - **What it changes:** the home photo and its description; the About and
   Contact text (bio, facts, worked with, workshops, publication links, email,
@@ -56,8 +87,8 @@ device serves both; the two apps link to each other at the top).
   photos replaced, added or removed, or the whole story deleted); the Singles
   and Tearsheet pages.
 - **Preview** shows the real website with the unsaved changes (in a frame;
-  `index.html` reads `parent.rsDraft` when it is inside `/edit/`, and counts
-  no visit in Google Analytics).
+  `index.html` reads `parent.rsDraft` when it is inside `/edit/`, counts no
+  visit in Google Analytics and loads no script from another site).
 - **Saving** reads the content again at the newest commit and applies only
   what was changed here (a three-way merge), so an upload or another device's
   change is never undone. If the same thing changed in both places, the panel
@@ -161,6 +192,8 @@ then open `http://localhost:8000`.
 index.html            the site (fetches content/site.json)
 content/site.json      all editable text content
 upload/  edit/         the upload app and the edit panel (no server; GitHub's API)
+apps/signin.js         Sign in with GitHub, for both apps
+tools/signin/          the sign-in service (a Cloudflare Pages Function)
 images/                real photo files, organized per piece
 models/                3D scans (.glb), for pieces that have one
 CNAME                  custom domain for GitHub Pages — do not remove

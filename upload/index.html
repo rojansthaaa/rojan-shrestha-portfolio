@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src https://api.github.com https://rojanshrestha.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://rojanshrestha.com https://rojan-shrestha-portfolio.pages.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Upload · Rojan Shrestha</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/upload/manifest.webmanifest">
@@ -82,7 +82,11 @@
     transition: color 0.25s ease;
   }
   .brand:hover { color: var(--ink); }
-  .top .link { margin-left: auto; }
+  .top .acct { margin-left: auto; display: flex; gap: 22px; }
+  .signin { max-width: 560px; padding-top: 6vh; }
+  .signin .lead { margin-bottom: 14px; }
+  .signin p { margin: 0 0 26px; }
+  .signin .small { margin-top: 30px; }
   /* Upload · Edit: the two apps, one key */
   .tab { color: var(--soft); text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid transparent; transition: color 0.2s ease; }
   .tab:hover { color: var(--muted); }
@@ -253,29 +257,23 @@
   <a class="brand" href="/" target="_blank" rel="noopener">रोजन श्रेष्ठ</a>
   <a class="tab on" href="/upload/" aria-current="page">Upload</a>
   <a class="tab" href="/edit/">Edit</a>
-  <button class="link" id="settingsBtn" type="button" hidden>Settings</button>
+  <span class="acct" id="acct" hidden>
+    <button class="link" id="settingsBtn" type="button">Settings</button>
+    <button class="link" id="signOutBtn" type="button">Sign out</button>
+  </span>
 </header>
 
 <main>
 
   <!-- first visit on a device: connect it to GitHub -->
-  <section id="connect" hidden>
-    <h1 class="lead">Connect this device to your website</h1>
-    <p>This app saves your photos to the website’s GitHub repository, and GitHub publishes them. It needs a key from GitHub. You make it once on each device.</p>
-    <ol class="steps">
-      <li>Open <a id="tokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s page for a new key</a>, and sign in if asked.</li>
-      <li><b>Token name:</b> Website upload app. <b>Expiration:</b> a year, or what you like.</li>
-      <li><b>Repository access:</b> Only select repositories → <i>rojan-shrestha-portfolio</i>.</li>
-      <li><b>Permissions:</b> Repository permissions → <b>Contents</b> → <i>Read and write</i>.</li>
-      <li>Click <b>Generate token</b>, copy it and paste it here.</li>
-    </ol>
-    <label class="field"><span class="lbl">Key from GitHub</span>
-      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+  <section class="signin" id="connect" hidden>
+    <h1 class="lead">Sign in to upload to your website</h1>
+    <p>Sign in with GitHub, using the account that owns the website. GitHub asks for your password and two-step code if needed, then which account to use.</p>
     <div class="connect-bar">
-      <button class="primary" id="connectBtn" type="button">Connect</button>
-      <span class="msg" id="connectMsg" role="status"></span>
+      <button class="primary" id="signInBtn" type="button">Sign in with GitHub</button>
+      <span class="msg" id="signInMsg" role="status"></span>
     </div>
-    <p class="small">The key stays on this device only. Don’t connect a computer other people use. You can cancel the key on GitHub at any time.</p>
+    <p class="small">Only the website’s own GitHub account can sign in. You stay signed in for 8 hours, until you close this tab, or until you sign out.</p>
   </section>
 
   <!-- the app -->
@@ -347,10 +345,9 @@
       <p>On a Mac, in Safari: <b>File → Add to Dock</b>.<br>On an iPhone, in Safari: <b>Share → Add to Home Screen</b>.</p>
     </div>
     <div class="field">
-      <span class="lbl">Key</span>
-      <p>The key from GitHub is kept on this device only. To stop this device uploading, disconnect it. To stop every device, delete the key on GitHub.</p>
-      <p><button class="link" id="disconnectBtn" type="button">Disconnect this device</button>
-        &nbsp;·&nbsp; <a class="link" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Your keys on GitHub</a></p>
+      <span class="lbl">Signed in</span>
+      <p>As <b id="whoAmI"></b> with GitHub, until <span id="untilTime"></span>. After that, or when you close this tab, you sign in again. <b>Sign out</b> (at the top) ends it at once.</p>
+      <p><a class="link" href="https://github.com/settings/apps/authorizations" target="_blank" rel="noopener">Apps you’ve signed in to on GitHub</a></p>
     </div>
     <button class="link" id="closeSettings" type="button">← Back</button>
   </section>
@@ -362,6 +359,7 @@
 
 </main>
 
+<script src="/apps/signin.js"></script>
 <script src="/upload/app.js"></script>
 </body>
 </html>
