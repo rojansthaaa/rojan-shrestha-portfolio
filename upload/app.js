@@ -1,9 +1,9 @@
 /* Upload app for rojanshrestha.com
  *
- * Saves photos straight into the website's GitHub repository, in the same
- * folders the upload system already reads (stories/, singles/, tearsheet/).
- * The "Publish new stories and photos" GitHub Action then shrinks them, adds
- * them to the site and rebuilds the pages, and GitHub Pages publishes it.
+ * Makes the website's own copies of the photos on this device (1600px JPG),
+ * adds them to the content (content/stories.json, singles.json, tearsheet.json)
+ * and saves it all to the website's GitHub repository in one commit. Cloudflare
+ * Pages then rebuilds and publishes the website (tools/cloudflare_build.sh).
  *
  * There is no server for the photos: the browser talks to GitHub's API itself.
  * The owner signs in with GitHub (apps/signin.js); the key that gives works only
@@ -15,14 +15,13 @@
 
   const DEFAULT_REPO = 'rojansthaaa/rojan-shrestha-portfolio';
   const BRANCH = 'main';
-  const WORKFLOW = 'publish.yml';
-  const SITE = 'https://rojanshrestha.com';
+  // the website this app is part of (served by Cloudflare, like the content it checks)
+  const SITE = location.origin;
   const API = 'https://api.github.com';
-  // photos are made smaller on the device before they are sent, so uploads are
-  // quick and the repository stays small; GitHub then makes the website's own
-  // 1600px copies from these
-  const SIZES = { photo: { side: 2400, quality: 0.9 }, tearsheet: { side: 3200, quality: 0.92 } };
-  const SEND_AS_IS = 6 * 1024 * 1024;   // a JPG or PNG already this small (and no wider than above) is sent untouched
+  // the website's own copies, made here (as the edit panel does): 1600px JPG, which
+  // also leaves out the camera's hidden details, such as where a photo was taken
+  const PHOTO = { side: 1600, quality: 0.82 };
+  const SCREENSHOT = { side: 1600, quality: 0.9 };
 
   const MODES = {
     story: { kind: 'photo', note: 'A new story for the Projects or Editorial page. The photos appear in this order.' },
@@ -320,19 +319,21 @@
     return c;
   }
 
-  // the file that is sent: the original when it is already small, otherwise a smaller JPG
+  // the website's copy of a photo, and how light it is (0-255, finds the night photographs)
   async function prepare(it, size) {
-    const ext = ((/\.([a-z0-9]+)$/i.exec(it.file.name) || [])[1] || '').toLowerCase();
-    const plain = (ext === 'jpg' || ext === 'jpeg' || ext === 'png') && /^image\/(jpeg|png)$/.test(it.file.type || '');
-    if (plain && it.file.size <= SEND_AS_IS && Math.max(it.w, it.h) <= size.side) {
-      return { blob: it.file, ext: ext === 'jpeg' ? 'jpg' : ext };
-    }
     const img = await loadImage(it.url);
     const canvas = drawScaled(img, size.side);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error(`Couldn’t prepare ${it.file.name}.`))), 'image/jpeg', size.quality));
     canvas.width = canvas.height = 0;        // hand the memory back straight away (phones)
-    return { blob, ext: 'jpg' };
+    return { blob, light: size.light ? lightOf(img) : null };
+  }
+  function lightOf(img) {
+    const c = drawScaled(img, 64);
+    const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let sum = 0;
+    for (let i = 0; i < px.length; i += 4) sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    return Math.round((sum / (px.length / 4)) * 10) / 10;
   }
   const toBase64 = (blob) => new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -525,19 +526,19 @@
     // keep the screen on while sending (never waited for: some browsers leave it hanging)
     let wake = null;
     try { navigator.wakeLock.request('screen').then((w) => { wake = w; }, () => {}); } catch (e) { /* not available here */ }
-    let link = null;
     let failure = null;
     try {
-      const plan = await makePlan();
-      const total = plan.files.length;
+      updateLabels();
+      const plan = makePlan(state.items.slice());
+      const total = plan.items.length;
       stages.set('send', 'active', `0 of ${total}`);
       const sent = await sendPhotos(plan, (k) => stages.set('send', 'active', `${k} of ${total}`));
       stages.set('send', 'done', `${count(total, plan.kind === 'tearsheet' ? 'screenshot' : 'photo')} sent`);
       stages.set('save', 'active');
-      const sha = await saveCommit(plan, sent);
+      const { expect } = await saveCommit(plan, sent);
       state.saved = true;
-      stages.set('save', 'done', 'Saved on GitHub. You can close the app now; GitHub does the rest.');
-      link = await follow(sha, plan, stages);
+      stages.set('save', 'done', 'Saved. You can close the app now; the website updates by itself.');
+      const link = await follow(expect, stages);
       showResult(link, plan.done);
     } catch (e) {
       failure = e;
@@ -554,16 +555,93 @@
         $('#againBtn').hidden = false;
       }
       loadRecent();
-      if (link) loadLists();
+      loadLists();                    // a story just published can have photos added to it straight away
     }
   }
 
-  async function makePlan() {
-    const head = await headSha();
+  // ---------- what tools/ingest.py did on GitHub, done here ----------
+  // The website's own files are made on this device and saved in one commit: the photos
+  // (1600px JPG), their records in content/*.json and, for a story, story.txt and
+  // captions.txt in its folder under stories/. Names, numbers and records come out as
+  // ingest.py made them, so running it again would change nothing. Cloudflare then
+  // rebuilds the pages and writes the copyright details into the photos
+  // (tools/cloudflare_build.sh).
+  const RESERVED = new Set(['work', 'about', 'contact', 'piece', 'content', 'images', 'models', 'tools', 'stories', 'singles']);
+  const squash = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function fileSlug(text, limit = 80) {
+    const words = String(text || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/'/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+    let out = '';
+    for (const w of words) {
+      if (out.length + w.length + 1 > limit) break;
+      out = out ? `${out}_${w}` : w;
+    }
+    return out;
+  }
+  const cleanText = (s) => String(s || '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/\s+$/, ''))
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const CAPTION_LINE = /^\s*([0-9]+[ab]?)(?:\.[a-z]+)?\s*[:\-–—]\s*(.+?)\s*$/i;
+  function parseCaptions(text) {
+    const caps = new Map();
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach((line) => {
+      const m = CAPTION_LINE.exec(line);
+      if (m) caps.set(m[1].toLowerCase(), m[2]);
+    });
+    return caps;
+  }
+  const fileNumber = (images) => flat(images).reduce((max, src) => {
+    const m = /_(\d+)(?:_v\d+)?\.jpg$/.exec(src);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const jsonFile = (path, value) => ({ path, content: JSON.stringify(value, null, 2) + '\n' });
+  const sameMap = (a, b) => {
+    const ka = Object.keys(a || {});
+    return ka.length === Object.keys(b || {}).length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && b[k] === a[k]);
+  };
+  // photos in the order shown, as the website groups them: one photo, or a pair side by side
+  function unitsOf(items) {
+    const out = [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].role === 'a' && items[i + 1] && items[i + 1].role === 'b') { out.push([items[i], items[i + 1]]); i++; } else out.push([items[i]]);
+    }
+    return out;
+  }
+  // the photos' files and places in a story record: rojan_shrestha_<slug>_07.jpg, and so on
+  function place(rec, units, sent, number) {
+    const files = [];
+    rec.stems = rec.stems || {};
+    rec.light = rec.light || {};
+    units.forEach((unit) => {
+      const placed = unit.map((it) => {
+        number += 1;
+        const path = `/images/${rec.slug}/rojan_shrestha_${rec.slug}_${pad(number)}.jpg`;
+        files.push({ path: path.slice(1), sha: sent.get(it.id).sha });
+        rec.stems[path] = it.stem.toLowerCase();
+        rec.light[path] = sent.get(it.id).light;
+        return path;
+      });
+      rec.images.push(placed.length === 1 ? placed[0] : placed);
+    });
+    return files;
+  }
+  // captions.txt is read for every photo of the story; the descriptions for Google follow
+  function applyCaptions(rec, text) {
+    const caps = parseCaptions(text);
+    const captions = {};
+    Object.entries(rec.stems || {}).forEach(([path, stem]) => { if (caps.has(stem)) captions[path] = caps.get(stem); });
+    if (!sameMap(captions, rec.captions || {})) {
+      rec.captions = captions;
+      rec.alt = { ...captions };
+    }
+  }
+
+  // everything about this upload that doesn't depend on the newest content on GitHub
+  function makePlan(items) {
     const m = state.mode;
-    const items = state.items.slice();
-    const plan = { kind: MODES[m].kind, files: [], texts: async () => [], message: '', expect: null, done: '' };
-    const captions = () => {
+    const kind = MODES[m].kind;
+    const plan = { kind, items, size: kind === 'tearsheet' ? SCREENSHOT : { ...PHOTO, light: m === 'story' || m === 'add' }, done: '' };
+    const captionLines = () => {
       const lines = items.filter((it) => oneLine(it.caption)).map((it) => `${it.stem}: ${oneLine(it.caption)}`);
       return lines.length ? lines.join('\n') + '\n' : '';
     };
@@ -571,115 +649,156 @@
     if (m === 'story') {
       const cat = document.querySelector('input[name="cat"]:checked').value;
       const title = oneLine($('#storyTitle').value);
-      const taken = new Set((await listDir(`stories/${cat}`, head)).map((e) => e.name.toLowerCase()));
-      const base = folderName(title);
-      let name = base;
-      for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${base} ${k}`;
-      const dir = `stories/${cat}/${name}/`;
-      updateLabels();
-      items.forEach((it) => plan.files.push({ it, dir, stem: it.stem }));
       const layout = $('#storyLayout').value;
       const text = $('#storyText').value.replace(/\r\n?/g, '\n').trim();
       const storyTxt = `Title: ${title}\n${layout ? `Layout: ${layout}\n` : ''}Description:\n${text}\n`;
-      const caps = captions();
-      plan.texts = async () => [{ path: dir + 'story.txt', content: storyTxt }]
-        .concat(caps ? [{ path: dir + 'captions.txt', content: caps }] : []);
+      const caps = captionLines();
       plan.message = `Upload: new story “${title}” (${count(items.length, 'photo')})`;
-      const key = `${cat}/${name}`;
-      plan.expect = { file: 'stories.json', check: (list) => { const r = list.find((s) => s.folder === key); return r && flat(r.images).length ? '/' + r.slug : null; } };
       plan.done = 'Open the story';
-    } else if (m === 'add') {
-      const rec = state.target;
-      const dir = `stories/${rec.folder}/`;
-      const [inFolder, storiesNow] = await Promise.all([listDir(`stories/${rec.folder}`, head), readJson('content/stories.json', head)]);
-      if (!inFolder.length) throw new Error('This story’s folder isn’t on GitHub any more, so photos can’t be added to it.');
-      const now = (storiesNow || []).find((s) => s.folder === rec.folder) || rec;
-      // number on from the photos already in the story, and any still waiting in its folder
-      state.startNumber = nextNumber(Object.values(now.stems || {}).concat(inFolder.map((e) => e.name.replace(/\.[^.]+$/, ''))));
-      updateLabels();
-      items.forEach((it) => plan.files.push({ it, dir, stem: it.stem }));
-      const before = flat(now.images).length;
-      const caps = captions();
-      plan.texts = async (ref) => {
-        if (!caps) return [];
-        const old = await readFile(dir + 'captions.txt', ref);
-        return [{ path: dir + 'captions.txt', content: (old ? old.replace(/\s*$/, '\n') : '') + caps }];
+      plan.apply = async (head, sent) => {
+        const [site, stories, listing] = await Promise.all([readJson('content/site.json', head), readJson('content/stories.json', head), listDir(`stories/${cat}`, head)]);
+        const list = stories || [];
+        const taken = new Set(listing.map((e) => e.name.toLowerCase()));
+        const base = folderName(title);
+        let name = base;
+        for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${base} ${k}`;
+        const key = `${cat}/${name}`;
+        const dir = `stories/${key}/`;
+        const slugs = new Set([...((site && site.pieces) || []).map((p) => p.slug), ...list.map((s) => s.slug), ...RESERVED]);
+        const first = squash(title) || squash(name) || 'story';
+        let slug = first;
+        for (let n = 2; slugs.has(slug); n++) slug = `${first}${n}`;
+        const rec = { folder: key, slug, category: cat, title, description: cleanText(text), images: [] };
+        if (layout === 'essay' || layout === 'rooms') rec.layout = layout;
+        const files = place(rec, unitsOf(items), sent, 0);
+        applyCaptions(rec, caps);
+        const texts = [{ path: dir + 'story.txt', content: storyTxt }];
+        if (caps) texts.push({ path: dir + 'captions.txt', content: caps });
+        texts.push(jsonFile('content/stories.json', [rec].concat(list)));
+        return { files, texts, expect: { file: 'stories.json', check: (live) => (live.some((s) => s.folder === key && flat(s.images).length) ? '/' + slug : null) } };
       };
-      plan.message = `Upload: ${count(items.length, 'photo')} added to “${rec.title}”`;
-      plan.expect = { file: 'stories.json', check: (list) => { const r = list.find((s) => s.folder === rec.folder); return r && flat(r.images).length > before ? '/' + r.slug : null; } };
+    } else if (m === 'add') {
+      const folder = state.target.folder;
+      const dir = `stories/${folder}/`;
+      plan.message = `Upload: ${count(items.length, 'photo')} added to “${state.target.title}”`;
       plan.done = 'Open the story';
+      plan.apply = async (head, sent) => {
+        const [stories, inFolder, oldCaps] = await Promise.all([readJson('content/stories.json', head), listDir(`stories/${folder}`, head), readFile(dir + 'captions.txt', head)]);
+        const list = stories || [];
+        const i = list.findIndex((s) => s.folder === folder);
+        if (i < 0 || !inFolder.length) throw new Error('This story isn’t on the website any more, so photos can’t be added to it.');
+        const rec = clone(list[i]);
+        // numbered on from the story's own photos: 04, 05a + 05b, …
+        state.startNumber = nextNumber(Object.values(rec.stems || {}));
+        updateLabels();
+        const before = flat(rec.images).length;
+        const files = place(rec, unitsOf(items), sent, fileNumber(rec.images));
+        const caps = captionLines();
+        const texts = [];
+        if (caps) {
+          const content = (oldCaps ? oldCaps.replace(/\s*$/, '\n') : '') + caps;
+          texts.push({ path: dir + 'captions.txt', content });
+          applyCaptions(rec, content);
+        }
+        list[i] = rec;
+        texts.push(jsonFile('content/stories.json', list));
+        return { files, texts, expect: { file: 'stories.json', check: (live) => { const r = live.find((s) => s.folder === folder); return r && flat(r.images).length >= before + items.length ? '/' + rec.slug : null; } } };
+      };
     } else {
-      const inbox = m;                                   // singles/ or tearsheet/
-      const taken = new Set((await listDir(inbox, head)).map((e) => e.name.replace(/\.[^.]+$/, '').toLowerCase()));
-      const before = ((await readJson(`content/${m}.json`, head)) || []).length;
-      const texts = [];
-      items.forEach((it, i) => {
-        // numbered when there are several, so they keep this order on the website
-        const base = (items.length > 1 ? pad(i + 1) + '-' : '') + fileStem(it.file.name);
-        let stem = base;
-        for (let k = 2; taken.has(stem.toLowerCase()); k++) stem = `${base}-${k}`;
-        taken.add(stem.toLowerCase());
-        plan.files.push({ it, dir: inbox + '/', stem });
-        const lines = m === 'singles'
-          ? [['Title', it.title], ['Alt', it.alt]]
-          : [['Publication', it.publication], ['Title', it.title], ['Date', it.date], ['Link', it.link], ['Alt', it.alt],
-            ['Website', isNewOutlet(it.publication) ? it.website : '']];
-        const body = lines.filter(([, v]) => oneLine(v)).map(([k, v]) => `${k}: ${oneLine(v)}`).join('\n');
-        if (body) texts.push({ path: `${inbox}/${stem}.txt`, content: body + '\n' });
+      // singles/ or tearsheet/: newest first, each named after its caption or headline
+      const fields = items.map((it, i) => {
+        const srcStem = (items.length > 1 ? pad(i + 1) + '-' : '') + fileStem(it.file.name);
+        const pairs = m === 'singles'
+          ? [['title', it.title], ['alt', it.alt]]
+          : [['publication', it.publication], ['title', it.title], ['date', it.date], ['url', it.link], ['alt', it.alt]];
+        const meta = {};
+        pairs.forEach(([k, v]) => { if (oneLine(v)) meta[k] = oneLine(v); });
+        const website = m === 'tearsheet' && isNewOutlet(it.publication) ? oneLine(it.website) : '';
+        return { it, srcStem, meta, website };
       });
-      plan.texts = async () => texts;
       if (m === 'singles') {
         plan.message = `Upload: ${count(items.length, 'single photograph')}`;
+        plan.done = 'Open Singles';
       } else {
         const pubs = Array.from(new Set(items.map((it) => oneLine(it.publication)).filter(Boolean)));
         plan.message = `Upload: ${count(items.length, 'tearsheet')}${pubs.length ? ` (${pubs.join(', ')})` : ''}`;
+        plan.done = 'Open Tearsheet';
       }
-      plan.expect = { file: `${m}.json`, check: (list) => (list.length >= before + items.length ? `/work/${m}` : null) };
-      plan.done = m === 'singles' ? 'Open Singles' : 'Open Tearsheet';
+      plan.apply = async (head, sent) => {
+        const [now, site] = await Promise.all([readJson(`content/${m}.json`, head), m === 'tearsheet' ? readJson('content/site.json', head) : null]);
+        const list = now || [];
+        const taken = new Set(list.map((x) => String(x.image || '').split('/').pop()));
+        const files = [];
+        const fresh = [];
+        const outlets = {};
+        fields.forEach(({ it, srcStem, meta, website }) => {
+          const stem = fileSlug(meta.title || srcStem) || 'photo';
+          let name = `rojan_shrestha_${stem}.jpg`;
+          for (let n = 2; taken.has(name); n++) name = `rojan_shrestha_${stem}_${n}.jpg`;
+          taken.add(name);
+          if (website && meta.publication && !(meta.publication in outlets)) outlets[meta.publication] = website;
+          fresh.push({ image: `/images/${m}/${name}`, ...meta });
+          files.push({ path: `images/${m}/${name}`, sha: sent.get(it.id).sha });
+        });
+        const texts = [jsonFile(`content/${m}.json`, fresh.concat(list))];
+        // a new publication's website, for the links on the About page
+        if (site && Object.keys(outlets).length) {
+          const s = clone(site);
+          s.about = s.about || {};
+          s.about.outletLinks = s.about.outletLinks || {};
+          let added = false;
+          Object.entries(outlets).forEach(([pub, url]) => {
+            const name = pub.replace(/\s*\(.*\)$/, '').trim();
+            let link = url.trim();
+            if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
+            if (name && !Object.prototype.hasOwnProperty.call(s.about.outletLinks, name)) { s.about.outletLinks[name] = link; added = true; }
+          });
+          if (added) texts.push(jsonFile('content/site.json', s));
+        }
+        const firstImage = fresh[0].image;
+        return { files, texts, expect: { file: `${m}.json`, check: (live) => (live.some((x) => x.image === firstImage) ? `/work/${m}` : null) } };
+      };
     }
     return plan;
   }
 
-  // each photo becomes a file in the repository (a "blob"), two at a time
+  // each photo becomes the website's own copy, and a file on GitHub (a "blob"), two at a time
   async function sendPhotos(plan, progress) {
-    const out = new Array(plan.files.length);
-    const size = SIZES[plan.kind];
+    const sent = new Map();
     let next = 0;
     let done = 0;
     async function worker() {
-      while (next < plan.files.length) {
-        const i = next++;
-        const f = plan.files[i];
-        await f.it.ready;
-        const { blob, ext } = await prepare(f.it, size);
-        const content = await toBase64(blob);
-        const res = await gh(repoPath('/git/blobs'), { method: 'POST', body: { content, encoding: 'base64' } });
-        out[i] = { path: f.dir + f.stem + '.' + ext, sha: res.sha };
+      while (next < plan.items.length) {
+        const it = plan.items[next++];
+        await it.ready;
+        const { blob, light } = await prepare(it, plan.size);
+        const res = await gh(repoPath('/git/blobs'), { method: 'POST', body: { content: await toBase64(blob), encoding: 'base64' } });
+        sent.set(it.id, { sha: res.sha, light });
         progress(++done);
       }
     }
     await Promise.all([worker(), worker()]);
-    return out;
+    return sent;
   }
 
-  // one commit with every file; if the website changed meanwhile, build it again on top
+  // one commit with every file; if the website changed meanwhile, made again on top
   async function saveCommit(plan, sent) {
     for (let attempt = 1; ; attempt++) {
       const head = await headSha();
       const base = await gh(repoPath(`/git/commits/${head}`));
-      const texts = await plan.texts(head);
+      const change = await plan.apply(head, sent);
       const tree = await gh(repoPath('/git/trees'), {
         method: 'POST',
         body: {
           base_tree: base.tree.sha,
-          tree: sent.map((s) => ({ path: s.path, mode: '100644', type: 'blob', sha: s.sha }))
-            .concat(texts.map((t) => ({ path: t.path, mode: '100644', type: 'blob', content: t.content }))),
+          tree: change.files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', sha: f.sha }))
+            .concat(change.texts.map((t) => ({ path: t.path, mode: '100644', type: 'blob', content: t.content }))),
         },
       });
       const commit = await gh(repoPath('/git/commits'), { method: 'POST', body: { message: plan.message, tree: tree.sha, parents: [head] } });
       try {
         await gh(repoPath(`/git/refs/heads/${BRANCH}`), { method: 'PATCH', body: { sha: commit.sha, force: false } });
-        return commit.sha;
+        return { sha: commit.sha, expect: change.expect };
       } catch (e) {
         if (e.status === 422 && attempt < 6) { await sleep(2000 * attempt); continue; }
         throw e;
@@ -687,56 +806,18 @@
     }
   }
 
-  // watch GitHub's publish run, then the website itself
-  async function follow(sha, plan, stages) {
-    stages.set('build', 'active', 'Waiting for GitHub to start…');
-    let run = null;
-    const started = Date.now();
-    while (!run && Date.now() - started < 3 * 60e3) {
-      const d = await gh(repoPath(`/actions/runs?head_sha=${sha}&per_page=10`)).catch(() => null);
-      run = d && (d.workflow_runs || []).find((r) => (r.path || '').endsWith(WORKFLOW));
-      if (!run) await sleep(4000);
-    }
-    const STEPS = {
-      'Install the image library': 'Getting ready…',
-      'Process uploads': 'Shrinking the photos…',
-      'Rebuild the pages and sitemap': 'Rebuilding the pages…',
-      'Save and publish': 'Publishing…',
-    };
-    if (run) {
-      for (;;) {
-        const [jobs, r] = await Promise.all([
-          gh(repoPath(`/actions/runs/${run.id}/jobs`)).catch(() => null),
-          gh(repoPath(`/actions/runs/${run.id}`)).catch(() => null),
-        ]);
-        const steps = (jobs && jobs.jobs && jobs.jobs[0] && jobs.jobs[0].steps) || [];
-        const broke = steps.find((s) => s.conclusion === 'failure');
-        if (broke) throw withLink(`GitHub stopped at “${broke.name}”, so the website didn’t change.`, run.html_url);
-        const save = steps.find((s) => s.name === 'Save and publish');
-        if (save && save.status === 'completed') break;
-        if (r && r.status === 'completed') {
-          if (r.conclusion !== 'success') throw withLink('GitHub couldn’t finish, so the website didn’t change.', run.html_url);
-          break;
-        }
-        const now = steps.find((s) => s.status === 'in_progress');
-        stages.set('build', 'active', now ? (STEPS[now.name] || 'Working…') : 'Waiting for GitHub to start…');
-        await sleep(5000);
-      }
-      stages.set('build', 'done', '');
-    } else {
-      stages.set('build', 'done', 'GitHub is slow to report today; checking the website directly.');
-    }
-    stages.set('live', 'active', 'The website is updating. This takes a minute or two.');
+  // Cloudflare publishes every commit by itself: watch the website until it shows the upload
+  async function follow(expect, stages) {
+    stages.set('live', 'active', 'Cloudflare is publishing it. This takes a minute or two.');
     const deadline = Date.now() + 12 * 60e3;
     while (Date.now() < deadline) {
-      const list = await siteJson(plan.expect.file);
-      const path = Array.isArray(list) && plan.expect.check(list);
+      const list = await siteJson(expect.file);
+      const path = Array.isArray(list) && expect.check(list);
       if (path) { stages.set('live', 'done', ''); return SITE + path; }
       await sleep(6000);
     }
-    throw withLink('The website hasn’t changed yet. It may still be on its way, so look again in a few minutes.', run && run.html_url);
+    throw new Error('Your photos are saved, but the website hasn’t shown them yet. They may still be on their way, so look again in a few minutes.');
   }
-  const withLink = (message, url) => Object.assign(new Error(message), { url });
 
   function showStages() {
     $('#progress').hidden = false;
@@ -745,7 +826,7 @@
     const ol = $('#stages');
     ol.textContent = '';
     const rows = {};
-    [['send', 'Sending to GitHub'], ['save', 'Saving'], ['build', 'Shrinking the photos and rebuilding the pages'], ['live', 'Live on the website']]
+    [['send', 'Making the website’s copies and sending them'], ['save', 'Saving'], ['live', 'Live on the website']]
       .forEach(([key, text]) => {
         const li = el('li');
         const body = el('div', null, text);
@@ -784,14 +865,6 @@
     if (e.status === 401) text = 'Your sign-in has ended (it lasts 8 hours). Open the app again and sign in.';
     else if (e.status === 403 || e.status === 404) text = 'GitHub didn’t allow this upload. The website’s GitHub App needs Contents: Read and write on rojan-shrestha-portfolio.';
     p.textContent = text + (state.saved ? '' : ' Nothing was changed; your photos are still here, so you can press Publish again.');
-    if (e.url) {
-      p.append(' ');
-      const a = el('a', null, 'See what happened on GitHub');
-      a.href = e.url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      p.appendChild(a);
-    }
     box.appendChild(p);
   }
 
@@ -820,18 +893,17 @@
     return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   }
   async function loadRecent() {
-    const d = await gh(repoPath(`/actions/workflows/${WORKFLOW}/runs?per_page=6`)).catch(() => null);
+    const d = await gh(repoPath(`/commits?sha=${BRANCH}&per_page=40`)).catch(() => null);
     const ol = $('#recentList');
-    if (!d || !d.workflow_runs) return;
+    if (!Array.isArray(d)) return;
     ol.textContent = '';
-    d.workflow_runs.forEach((r) => {
+    d.filter((c) => /^Upload:/.test(c.commit.message)).slice(0, 6).forEach((c) => {
       const li = el('li');
-      const a = el('a', null, r.display_title || 'Publish');
-      a.href = r.html_url;
+      const a = el('a', null, c.commit.message.split('\n')[0]);
+      a.href = c.html_url;
       a.target = '_blank';
       a.rel = 'noopener';
-      const status = r.status !== 'completed' ? 'Working…' : r.conclusion === 'success' ? 'Published' : 'Didn’t finish';
-      li.append(a, el('span', 'st', `${status} · ${ago(r.created_at)}`));
+      li.append(a, el('span', 'st', ago(c.commit.author.date)));
       ol.appendChild(li);
     });
   }

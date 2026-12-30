@@ -1,9 +1,8 @@
 /* Sign-in for the website's Upload and Edit apps.
  *
- * Runs on Cloudflare, as a Pages Function of the project rojan-shrestha-portfolio:
- * the deploy copies this file to functions/signin/[[path]].js, so it answers at
- * https://rojan-shrestha-portfolio.pages.dev/signin/… (and at rojanshrestha.com/signin/…
- * once the domain is served by Cloudflare).
+ * Runs on Cloudflare, as a Pages Function of the project "rojanshrestha" (which
+ * builds the website from GitHub), so it answers at https://rojanshrestha.com/signin/…
+ * and https://rojanshrestha.pages.dev/signin/…, beside the apps themselves.
  *
  * The apps sign in with GitHub. The owner logs in on GitHub's own page (password and
  * two-step code) and confirms the account there every time; GitHub sends the browser
@@ -31,7 +30,7 @@
  */
 const CLIENT_ID = '';
 const OWNER = 'rojansthaaa';
-const ORIGINS = ['https://rojanshrestha.com', 'https://rojan-shrestha-portfolio.pages.dev'];
+const ORIGINS = ['https://rojanshrestha.com', 'https://rojanshrestha.pages.dev'];
 const APP_PATHS = ['/edit/', '/upload/'];
 const MAX_SECONDS = 8 * 60 * 60;
 const STATE_MINUTES = 15;

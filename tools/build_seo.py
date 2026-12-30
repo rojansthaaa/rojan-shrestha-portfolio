@@ -497,7 +497,7 @@ for path, r in routes.items():
         continue
     loc = SITE + ("/" if path == "/" else path)
     lines += ["  <url>", f"    <loc>{loc}</loc>", f"    <lastmod>{lastmod[path]['date']}</lastmod>",
-              f"    <priority>{priority.get(path, '0.7' if r["view"] == "piece" else '0.6')}</priority>"]
+              f"    <priority>{priority.get(path, '0.7' if r['view'] == 'piece' else '0.6')}</priority>"]
     if r["view"] == "piece":
         for src in flat(pieces[r["piece"]].get("images", [])):
             lines.append(f"    <image:image><image:loc>{SITE}{esc(src)}</image:loc></image:image>")

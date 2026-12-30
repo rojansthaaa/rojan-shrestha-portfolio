@@ -7,6 +7,7 @@ see them within minutes instead of days. Google does not use IndexNow; it
 reads the sitemap on its own schedule.
 
     python3 tools/indexnow.py <earlier git commit>     # only what changed
+    python3 tools/indexnow.py --before <old sitemap>   # the same, from a saved sitemap
     python3 tools/indexnow.py                          # every page
 
 The key is the file <key>.txt at the root of the site (it proves the site is
@@ -36,7 +37,9 @@ def main():
     key = keys[0].stem
     now = pages((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
     before = {}
-    if len(sys.argv) > 1 and not set(sys.argv[1]) <= {"0"}:
+    if len(sys.argv) > 2 and sys.argv[1] == "--before":
+        before = pages(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    elif len(sys.argv) > 1 and not set(sys.argv[1]) <= {"0"}:
         try:
             old = subprocess.run(["git", "show", f"{sys.argv[1]}:sitemap.xml"], cwd=ROOT,
                                  capture_output=True, text=True, check=True).stdout

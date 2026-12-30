@@ -2,7 +2,7 @@
  *
  * The owner signs in on GitHub's own page (password, and the two-step code if it is
  * on) and picks his account there. GitHub sends the browser back here with a one-time
- * code; the sign-in service (tools/signin/signin.js, on Cloudflare) swaps it for a key that
+ * code; the sign-in service (functions/signin/[[path]].js, on Cloudflare) swaps it for a key that
  *   - only works on the website's repository,
  *   - only for the owner's GitHub account (anyone else is turned away), and
  *   - ends by itself after 8 hours, or at once with Sign out.
@@ -13,7 +13,11 @@
 (() => {
   'use strict';
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const SERVICE = LOCAL ? location.origin + '/_test/signin' : 'https://rojan-shrestha-portfolio.pages.dev/signin';
+  // the service runs on Cloudflare (functions/signin/): beside the apps on the Cloudflare
+  // site, and from there for a copy of the apps served anywhere else
+  const SERVICE = LOCAL ? location.origin + '/_test/signin'
+    : location.hostname.endsWith('.pages.dev') ? location.origin + '/signin'
+      : 'https://rojanshrestha.pages.dev/signin';
   const KEY = 'rs-session';
   const PENDING = 'rs-signin';
   const app = location.pathname.startsWith('/upload') ? '/upload/' : '/edit/';

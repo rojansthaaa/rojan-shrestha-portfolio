@@ -7,22 +7,30 @@ it. Photos live as real files under `images/`, referenced by path from
 interactive 3D scans (`.glb` files under `models/`), rendered with
 Google's `<model-viewer>`.
 
-**Live at: https://rojanshrestha.com** — served by GitHub Pages (Settings
-→ Pages), which auto-rebuilds on every push to `main`. The `CNAME` file
-at the repo root is what GitHub uses to route the custom domain; leave it
-in place. The repo is public, which GitHub Pages requires for free
-hosting.
+**Live at: https://rojanshrestha.com**, published by Cloudflare Pages: the
+project `rojanshrestha` is connected to this repository and builds the website
+on Cloudflare's machines after every push to `main` (about a minute), then
+serves it from Cloudflare's servers, including one in Kathmandu. It is also at
+https://rojanshrestha.pages.dev. GitHub only stores the files; nothing waits on
+GitHub Actions.
 
-The site is also mirrored at
-https://rojan-shrestha-portfolio.pages.dev (Cloudflare Pages).
-`.github/workflows/cloudflare.yml` deploys it after every push and every
-publish run, from a clean `git archive` of `main`, once the repository has a
-`CLOUDFLARE_API_TOKEN` secret (until then the workflow skips itself). Never
-deploy the working folder (`wrangler pages deploy .`): it holds private
-files that are not in git. The deploy also carries the apps' sign-in service
-(below) as a Pages Function: `tools/signin/signin.js` is copied to
-`functions/signin/[[path]].js` in a separate folder, and wrangler runs from
-there (`--cwd`).
+- Cloudflare's build settings: build command `bash tools/cloudflare_build.sh`,
+  build output directory `dist`, production branch `main`.
+- `tools/cloudflare_build.sh` copies the files in git to `dist/` (a
+  `git archive`, so nothing private), rebuilds the pages, `content/seo.json`
+  and the sitemap (`tools/build_seo.py`), writes the photo credits into the
+  photos (`tools/photo_rights.py`) and tells Bing which pages changed
+  (`tools/indexnow.py`). It never changes the repository. Python 3 standard
+  library only.
+- `functions/signin/` is the apps' sign-in service (below), a Pages Function.
+- Never deploy the working folder by hand (`wrangler pages deploy .`): it
+  holds private files that are not in git.
+
+Until the domain's nameservers point at Cloudflare, rojanshrestha.com is still
+served by GitHub Pages (the `CNAME` file; leave it in place until the move is
+finished). The old workflows (`publish.yml`, `indexnow.yml`) still run there
+when GitHub's runners are available; with uploads already processed by the
+upload app they only rebuild the pages.
 
 ## Signing in to the apps
 
@@ -35,14 +43,14 @@ with GitHub.
   it is cancelled at once.
 - The key is a GitHub App user token: it works only where the GitHub App
   *Rojan Shrestha website* is installed (this repository only), with Contents:
-  read and write and Actions: read, and it can't change workflow files. It ends
+  read and write only, and it can't change workflow files. It ends
   after 8 hours, when the tab closes (it is kept in `sessionStorage`), or at
   once with **Sign out**, which cancels it at GitHub.
 - GitHub needs the app's client secret to hand out a key, and that must never
   be in a web page, so a small service on Cloudflare does that one step:
-  `tools/signin/signin.js`, a Pages Function of the project
-  rojan-shrestha-portfolio, at
-  https://rojan-shrestha-portfolio.pages.dev/signin/. Its client secret is set
+  `functions/signin/[[path]].js`, a Pages Function of the project
+  rojanshrestha, at https://rojanshrestha.pages.dev/signin/ (and
+  rojanshrestha.com/signin/ once the domain is on Cloudflare). Its client secret is set
   in the Cloudflare dashboard (the project's Settings → Variables and Secrets,
   `CLIENT_SECRET`, type Secret); the client ID is in the file. It stores
   nothing. It signs each sign-in's `state` and binds it to the PKCE challenge,
@@ -60,15 +68,21 @@ with GitHub.
 
 **https://rojanshrestha.com/upload/** adds a new story, more photos to a story,
 single photographs or tearsheets, from a Mac or a phone. It works on its own:
-it saves the photos into this repository through GitHub's API, and the Action
-below publishes them (2–3 minutes).
+it makes the website's files on the device and saves them into this repository
+through GitHub's API, and Cloudflare publishes them (a minute or two).
 
 - **Sign in with GitHub** (see above).
 - **As an app:** in Safari on a Mac, *File → Add to Dock*; on an iPhone,
   *Share → Add to Home Screen*.
-- Photos are made smaller on the device (longest side 2400px, tearsheets
-  3200px) before they are sent; the Action then makes the website's 1600px
-  copies.
+- **Everything `tools/ingest.py` did is done on the device:** the 1600px JPG
+  copies (tearsheets at higher quality; the camera's location data is left
+  out), how light each photo is, the file names and numbers, the addresses of
+  new stories, and the records in `content/stories.json`, `singles.json` and
+  `tearsheet.json`. A story also gets its `story.txt` and `captions.txt` in
+  `stories/<section>/<folder>/`. The result is exactly what `ingest.py` makes,
+  so running it again changes nothing. No originals are stored.
+- Everything goes into one commit (`Upload: …`). If something else was saved
+  meanwhile, the commit is made again on top of it, so nothing is lost.
 - A tearsheet from a publication that isn't on the About page yet can carry
   its website, and it is added to `about.outletLinks` automatically.
 - The app is `upload/index.html` and `upload/app.js`. It is not in the sitemap
@@ -92,8 +106,8 @@ in a tab serves both; the two apps link to each other at the top).
 - **Saving** reads the content again at the newest commit and applies only
   what was changed here (a three-way merge), so an upload or another device's
   change is never undone. If the same thing changed in both places, the panel
-  asks which to keep. Everything goes into one commit (`Edit: …`), and the
-  publish Action rebuilds the pages.
+  asks which to keep. Everything goes into one commit (`Edit: …`), and
+  Cloudflare rebuilds the pages.
 - **Stories made with the upload app** also keep their title, text and
   captions in `stories/<section>/<folder>/story.txt` and `captions.txt`
   (`ingest.py` reads them on every run), so the panel changes those too, and a
@@ -111,18 +125,19 @@ in a tab serves both; the two apps link to each other at the top).
 ## Adding stories and photos (no code)
 
 Drop a folder of photos (plus an optional `story.txt`) into `stories/projects/`
-or `stories/editorial/`, or photos into `singles/`, on GitHub. A GitHub Action
-shrinks the photos, adds them to the site and rebuilds everything. The steps are
-in `stories/README.md` and `singles/README.md`. The scripts behind it are
-`tools/ingest.py` and `tools/build_seo.py`.
+or `stories/editorial/`, or photos into `singles/`, on GitHub, then run
+`python3 tools/ingest.py` (needs Pillow) and push: it shrinks the photos and
+adds them to the content. The GitHub Action `publish.yml` does this too, when
+GitHub's runners are available. The upload app is the everyday way. The steps
+are in `stories/README.md` and `singles/README.md`.
 
 ## Editing content
 
 The edit panel (above) covers the everyday changes. Everything can still be
 edited by hand: `content/site.json` (artist info, about text, contact details,
 social links, the hand-built pieces) and the files under `images/` or
-`models/`. Commit and push, and the live site at
-rojanshrestha.com rebuilds automatically within about a minute:
+`models/`. Commit and push, and Cloudflare rebuilds the live site within
+about a minute:
 
 ```
 git add -A
@@ -193,10 +208,11 @@ index.html            the site (fetches content/site.json)
 content/site.json      all editable text content
 upload/  edit/         the upload app and the edit panel (no server; GitHub's API)
 apps/signin.js         Sign in with GitHub, for both apps
-tools/signin/          the sign-in service (a Cloudflare Pages Function)
+functions/signin/      the sign-in service (a Cloudflare Pages Function)
+tools/cloudflare_build.sh   Cloudflare's build of the website
 images/                real photo files, organized per piece
 models/                3D scans (.glb), for pieces that have one
-CNAME                  custom domain for GitHub Pages — do not remove
+CNAME                  custom domain for GitHub Pages — keep until the move to Cloudflare is done
 ```
 
 `index_1.html` and `Works/` (in the parent folder, git-ignored) are the
@@ -205,8 +221,12 @@ kept locally for reference, not part of the deployed site.
 
 ## DNS
 
-`rojanshrestha.com` points at GitHub Pages via four A records on `@`
-(185.199.108–111.153) — see GitHub's docs if these ever need to be
-re-added at the registrar. `www.rojanshrestha.com` is not currently
-configured; add a CNAME for `www` → `rojansthaaa.github.io` at the
-registrar if that variant should also resolve.
+The domain is registered at Namecheap. Moving it to Cloudflare: add
+`rojanshrestha.com` to the Cloudflare account (Free plan), set the nameservers
+at Namecheap to the two Cloudflare gives, then add `rojanshrestha.com` and
+`www.rojanshrestha.com` as custom domains of the Pages project `rojanshrestha`.
+Email for the domain was forwarded by Namecheap (MX `eforward*.registrar-servers.com`);
+on Cloudflare that is Email Routing.
+
+Before the move: `@` has GitHub Pages' A records (185.199.108–111.153) and
+`www` is a CNAME to `rojansthaaa.github.io`.

@@ -14,3 +14,6 @@ Works/
 # Local Wrangler (Cloudflare Pages) cache
 .wrangler/
 _design/
+
+# made by tools/cloudflare_build.sh
+dist/

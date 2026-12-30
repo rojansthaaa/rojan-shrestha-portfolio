@@ -30,7 +30,6 @@
 
   const DEFAULT_REPO = 'rojansthaaa/rojan-shrestha-portfolio';
   const BRANCH = 'main';
-  const WORKFLOW = 'publish.yml';
   const API = 'https://api.github.com';
   const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
@@ -1714,7 +1713,7 @@
     state.pending = { save: true };
     changed();
     const stages = showStages('Saving your changes', parts.length === 1 ? parts[0].split(':')[0] : count(parts.length, 'change'), [
-      ['send', 'Sending to GitHub'], ['save', 'Saving'], ['build', 'Rebuilding the pages'], ['live', 'Live on the website'],
+      ['send', 'Sending to GitHub'], ['save', 'Saving'], ['live', 'Live on the website'],
     ]);
     let wake = null;
     try { navigator.wakeLock.request('screen').then((w) => { wake = w; }, () => {}); } catch (e) { /* not available here */ }
@@ -1757,10 +1756,9 @@
       if (r.view === 'story' && r.a === 'upload' && out.moves[r.b]) history.replaceState(null, '', storyHash({ kind: 'upload', id: out.moves[r.b] }));
       if (out.nothing) {
         stages.set('save', 'done', 'The website already had these changes.');
-        stages.set('build', 'done', '');
         stages.set('live', 'done', '');
       } else {
-        stages.set('save', 'done', 'Saved on GitHub. You can close the app now; GitHub does the rest.');
+        stages.set('save', 'done', 'Saved. You can close the app now; the website updates by itself.');
         await follow(out.sha, stages, liveCheck(before, out.merged));
         const link = el('a', 'caps', `Open ${parts.length === 1 && parts[0].includes(':') ? parts[0].split(':')[0] : 'the website'} →`);
         link.href = previewPath();
@@ -2011,45 +2009,9 @@
     return checks.slice(0, 6).map((c) => ({ ...c, want: c.pick(after[c.f]) }));
   }
 
+  // Cloudflare publishes every commit by itself: watch the website until it shows the change
   async function follow(sha, stages, checks) {
-    stages.set('build', 'active', 'Waiting for GitHub to start…');
-    let run = null;
-    const started = Date.now();
-    while (!run && Date.now() - started < 3 * 60e3) {
-      const d = await gh(repoPath(`/actions/runs?head_sha=${sha}&per_page=10`)).catch(() => null);
-      run = d && (d.workflow_runs || []).find((r) => (r.path || '').endsWith(WORKFLOW));
-      if (!run) await sleep(4000);
-    }
-    const STEPS = {
-      'Install the image library': 'Getting ready…',
-      'Process uploads': 'Checking the photos…',
-      'Rebuild the pages and sitemap': 'Rebuilding the pages…',
-      'Save and publish': 'Publishing…',
-    };
-    if (run) {
-      for (;;) {
-        const [jobs, r] = await Promise.all([
-          gh(repoPath(`/actions/runs/${run.id}/jobs`)).catch(() => null),
-          gh(repoPath(`/actions/runs/${run.id}`)).catch(() => null),
-        ]);
-        const steps = (jobs && jobs.jobs && jobs.jobs[0] && jobs.jobs[0].steps) || [];
-        const broke = steps.find((s) => s.conclusion === 'failure');
-        if (broke) throw withLink(`Your changes are saved, but GitHub stopped at “${broke.name}”, so the website didn’t change yet.`, run.html_url);
-        const saveStep = steps.find((s) => s.name === 'Save and publish');
-        if (saveStep && saveStep.status === 'completed') break;
-        if (r && r.status === 'completed') {
-          if (r.conclusion !== 'success') throw withLink('Your changes are saved, but GitHub couldn’t finish, so the website didn’t change yet.', run.html_url);
-          break;
-        }
-        const now = steps.find((s) => s.status === 'in_progress');
-        stages.set('build', 'active', now ? (STEPS[now.name] || 'Working…') : 'Waiting for GitHub to start…');
-        await sleep(5000);
-      }
-      stages.set('build', 'done', '');
-    } else {
-      stages.set('build', 'done', 'GitHub is slow to report today; checking the website directly.');
-    }
-    stages.set('live', 'active', 'The website is updating. This takes a minute or two.');
+    stages.set('live', 'active', 'Cloudflare is publishing it. This takes a minute or two.');
     const deadline = Date.now() + 12 * 60e3;
     while (Date.now() < deadline) {
       const files = {};
@@ -2059,9 +2021,8 @@
       if (checks.every((c) => files[c.f] != null && eq(c.pick(files[c.f]), c.want))) { stages.set('live', 'done', ''); return; }
       await sleep(6000);
     }
-    throw withLink('Your changes are saved, but the website hasn’t shown them yet. They may still be on their way, so look again in a few minutes.', run && run.html_url);
+    throw new Error('Your changes are saved, but the website hasn’t shown them yet. They may still be on their way, so look again in a few minutes.');
   }
-  const withLink = (message, url) => Object.assign(new Error(message), { url });
 
   // ---------- recent changes, and undo ----------
   function ago(iso) {
@@ -2075,11 +2036,8 @@
   async function loadHistory(ul) {
     try {
       if (!state.history || Date.now() - state.history.at > 60e3) {
-        const [commits, runs] = await Promise.all([
-          gh(repoPath(`/commits?sha=${BRANCH}&per_page=40`)),
-          gh(repoPath(`/actions/workflows/${WORKFLOW}/runs?per_page=40`)).catch(() => null),
-        ]);
-        state.history = { at: Date.now(), commits: commits || [], runs: (runs && runs.workflow_runs) || [] };
+        const commits = await gh(repoPath(`/commits?sha=${BRANCH}&per_page=40`));
+        state.history = { at: Date.now(), commits: commits || [] };
       }
     } catch (e) {
       ul.textContent = '';
@@ -2092,8 +2050,6 @@
     if (!mine.length) { ul.appendChild(el('li', 'st', 'Nothing yet.')); return; }
     mine.forEach((c) => {
       const title = c.commit.message.split('\n')[0];
-      const run = state.history.runs.find((r) => r.head_sha === c.sha);
-      const status = !run ? '' : run.status !== 'completed' ? 'Working… · ' : run.conclusion === 'success' ? 'Published · ' : 'Didn’t finish · ';
       const li = el('li');
       const a = el('a', 'm', title);
       a.href = c.html_url;
@@ -2101,7 +2057,7 @@
       a.rel = 'noopener';
       a.style.textDecoration = 'none';
       li.appendChild(a);
-      li.appendChild(el('span', 'st', status + ago(c.commit.author.date)));
+      li.appendChild(el('span', 'st', ago(c.commit.author.date)));
       if (/^(Edit|Undo):/.test(title)) li.appendChild(btn('Undo', 'link', () => undoChange(c.sha, title)));
       else li.appendChild(el('span', 'st', ''));
       ul.appendChild(li);
@@ -2129,17 +2085,16 @@
     state.saved = false;
     state.pending = { undo: sha, message: title };
     changed();
-    const stages = showStages('Undoing a change', title, [['save', 'Saving'], ['build', 'Rebuilding the pages'], ['live', 'Live on the website']]);
+    const stages = showStages('Undoing a change', title, [['save', 'Saving'], ['live', 'Live on the website']]);
     try {
       stages.set('save', 'active');
       const out = await commitUndo(sha, title);
       state.saved = true;
       if (out.nothing) {
         stages.set('save', 'done', 'The website was already back to how it was.');
-        stages.set('build', 'done', '');
         stages.set('live', 'done', '');
       } else {
-        stages.set('save', 'done', 'Saved on GitHub. You can close the app now; GitHub does the rest.');
+        stages.set('save', 'done', 'Saved. You can close the app now; the website updates by itself.');
         await follow(out.sha, stages, liveCheck(out.before, out.merged));
       }
       await load();                                 // the content as it is now
