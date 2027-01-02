@@ -712,21 +712,6 @@
     text-transform: uppercase;
     transition: color 0.35s ease 0.08s;
   }
-  /* the count hangs to the right of the name, outside it, so only the
-     names themselves are centred; it sits on the name's baseline */
-  .work-index .meta {
-    position: absolute;
-    left: 100%;
-    top: 0.15em;
-    margin-left: 9px;
-    white-space: nowrap;
-    font-size: 10.5px;
-    font-weight: 400;
-    line-height: var(--wi-lh);
-    letter-spacing: 0.06em;
-    text-transform: none;
-    color: var(--muted);
-  }
   .work-index:hover a:not(:hover) { color: #d2d2cf; }
 
   /* cursor-following preview on the index */
@@ -2204,11 +2189,7 @@
     categories.forEach(cat => {
       const gallery = cat.id === 'tearsheet' ? tearsheet : cat.id === 'singles' ? singles : null;
       const ids = gallery ? [] : piecesIn(cat.id);
-      // small count beside each section name
-      let meta;
-      if (cat.id === 'tearsheet') meta = gallery.length ? String(gallery.length) : 'soon';
-      else if (cat.id === 'singles') meta = gallery.length ? gallery.length + (gallery.length === 1 ? ' photograph' : ' photographs') : 'soon';
-      else meta = ids.length ? ids.length + (ids.length === 1 ? ' story' : ' stories') : 'soon';
+      // only the section names: no counts beside them (removed 2 Jan 2027, on request)
       // hover preview: a different photo from this section every time
       const nextPhoto = shuffledPicker(() => gallery
         ? gallery.map(item => item.image)
@@ -2218,7 +2199,6 @@
       const a = el('a');
       a.href = '/work/' + cat.id;
       a.appendChild(el('span', 'name', cat.label));
-      a.appendChild(el('sup', 'meta', meta));
       a.addEventListener('click', (e) => { e.preventDefault(); navigate('/work/' + cat.id); });
       attachPeek(a, nextPhoto);
       li.appendChild(a);

@@ -1,46 +1,46 @@
 {
   "/": {
     "date": "2027-01-02",
-    "hash": "0e28a32c00f6ea803761d0ccc60d079a60665001"
+    "hash": "0d3ab78bf31275bbe360e473a81408b66cecba4c"
   },
   "/about": {
     "date": "2027-01-02",
-    "hash": "713f4213ce8118fae16ebe1e00794535982ccccd"
+    "hash": "ddffcef53df73434a7cd45e6c0ec438e6f71bc71"
   },
   "/bittersugar": {
     "date": "2027-01-02",
-    "hash": "ef27936356b617750d743230be4dc02997af0d9c"
+    "hash": "bacc5c62d17484af568d8d3ae54a147ec732be6c"
   },
   "/contact": {
     "date": "2027-01-02",
-    "hash": "c6f9c0372b737f4d7aa034078a45696f9fbe4d89"
+    "hash": "132f2521db0440cf8d20ef1c3302f8c23d97d727"
   },
   "/ifyoucoulddoitallagain": {
     "date": "2027-01-02",
-    "hash": "36ceafaea02c624286d6f3fb7fa2d2ac5be77a98"
+    "hash": "a413ac5e675e934bc91fad0a297ad46e169be4d1"
   },
   "/rasuwaflood": {
     "date": "2027-01-02",
-    "hash": "d09ef3171ac8075f5c694d5a228b1c82e3c75e7b"
+    "hash": "52241a078a812cad459af92d4df9d108d9a6800d"
   },
   "/work": {
     "date": "2027-01-02",
-    "hash": "937988c0a5b1a4c69b29f889d1fdd3f9f7a47e56"
+    "hash": "111a8f6fc666a0fdca1aaaa58f33cf39c6e9a1ba"
   },
   "/work/editorial": {
     "date": "2027-01-02",
-    "hash": "321c565ea3de64fb717a67a39c23227882bb895e"
+    "hash": "15796a9a790327041a2773566f5f46893fb7f63a"
   },
   "/work/projects": {
     "date": "2027-01-02",
-    "hash": "c0da4b923bfad3de8400e28c634274b13a7a8722"
+    "hash": "7680e53e16114f260668b996d8a5f31eb0ea3732"
   },
   "/work/singles": {
     "date": "2027-01-02",
-    "hash": "c0436f53151471440a31932a98689025bc3e1c9b"
+    "hash": "5658b49f8918e2128fbd865f468336474a416c11"
   },
   "/work/tearsheet": {
     "date": "2027-01-02",
-    "hash": "8b40ca78d8bf26aa482bd730e922bbfec9c3fc0e"
+    "hash": "ca4c187418cecc4a7f05d382973d6038e36d860a"
   }
 }
