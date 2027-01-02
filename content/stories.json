@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "folder": "editorial/Rasuwa Flood",
+    "slug": "rasuwaflood",
+    "category": "editorial",
+    "title": "Rasuwa Flood",
+    "description": "",
+    "images": [
+      "/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg"
+    ],
+    "stems": {
+      "/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg": "01"
+    },
+    "light": {
+      "/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg": 86.4
+    }
+  }
+]
