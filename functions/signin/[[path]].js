@@ -28,7 +28,7 @@
  *   CLIENT_SECRET  (type Secret) the GitHub App's client secret.
  * CLIENT_ID below is public (it is part of GitHub's sign-in address).
  */
-const CLIENT_ID = '';
+const CLIENT_ID = 'Iv23liI1MhzhesIAnAcb';
 const OWNER = 'rojansthaaa';
 const ORIGINS = ['https://rojanshrestha.com', 'https://rojanshrestha.pages.dev'];
 const APP_PATHS = ['/edit/', '/upload/'];
