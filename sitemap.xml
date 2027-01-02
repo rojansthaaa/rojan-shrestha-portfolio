@@ -17,6 +17,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rojanshrestha.com/work/editorial</loc>
+    <lastmod>2027-01-02</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rojanshrestha.com/work/tearsheet</loc>
     <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
@@ -71,6 +76,12 @@
     <loc>https://rojanshrestha.com/contact</loc>
     <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rojanshrestha.com/rasuwaflood</loc>
+    <lastmod>2027-01-02</lastmod>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://rojanshrestha.com/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://rojanshrestha.com/ifyoucoulddoitallagain</loc>

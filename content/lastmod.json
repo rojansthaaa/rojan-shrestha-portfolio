@@ -19,9 +19,17 @@
     "date": "2026-12-31",
     "hash": "5838e80d923dabbce15b8c3c114bb3c70e0c1c02"
   },
+  "/rasuwaflood": {
+    "date": "2027-01-02",
+    "hash": "863f24ad6d82c718ceed1acd2cd9be16b33fb76a"
+  },
   "/work": {
     "date": "2026-12-31",
     "hash": "a9594dc06b74eb34648d208238275d340379867c"
+  },
+  "/work/editorial": {
+    "date": "2027-01-02",
+    "hash": "978de5a5c35b42897d18e39ea32746f3a56442c2"
   },
   "/work/projects": {
     "date": "2026-12-31",

@@ -14,6 +14,11 @@
     "description": "Photographic projects by Rojan Shrestha: “If you could do it all again” and “Bitter Sugar”.",
     "image": "https://rojanshrestha.com/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_01.jpg"
   },
+  "/work/editorial": {
+    "title": "Editorial | Rojan Shrestha",
+    "description": "Editorial photography by Rojan Shrestha, photojournalist based in Kathmandu, Nepal.",
+    "image": "https://rojanshrestha.com/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg"
+  },
   "/work/tearsheet": {
     "title": "Tearsheet | Rojan Shrestha",
     "description": "Photographs by Rojan Shrestha as published in international media.",
@@ -34,6 +39,11 @@
     "description": "Contact Rojan Shrestha, photographer and photojournalist in Kathmandu, Nepal, for assignments and prints.",
     "image": "https://rojanshrestha.com/images/home/rojan_shrestha.jpg"
   },
+  "/rasuwaflood": {
+    "title": "Rasuwa Flood | Rojan Shrestha",
+    "description": "Rasuwa Flood, a photographic project by Rojan Shrestha, photographer and photojournalist based in Kathmandu, Nepal.",
+    "image": "https://rojanshrestha.com/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg"
+  },
   "/ifyoucoulddoitallagain": {
     "title": "If you could do it all again | Rojan Shrestha",
     "description": "Photographic series by Rojan Shrestha exploring the consequences of our growing dependence on immersive technologies.",
@@ -48,6 +58,10 @@
     "/images/home/rojan_shrestha.jpg": [
       446,
       446
+    ],
+    "/images/rasuwaflood/rojan_shrestha_rasuwaflood_01.jpg": [
+      1600,
+      1067
     ],
     "/images/if-you-could-do-it-all-again/rojan_shrestha_if_you_could_do_it_all_again_01.jpg": [
       1200,
