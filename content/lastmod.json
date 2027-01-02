@@ -1,46 +1,46 @@
 {
   "/": {
-    "date": "2026-12-31",
-    "hash": "d4db23999ac7a8c9094ac565f32acfe06ecadac9"
+    "date": "2027-01-02",
+    "hash": "0e28a32c00f6ea803761d0ccc60d079a60665001"
   },
   "/about": {
-    "date": "2026-12-31",
-    "hash": "760becbdeb65d198e7b30daf75bccfc8d0c24acd"
+    "date": "2027-01-02",
+    "hash": "713f4213ce8118fae16ebe1e00794535982ccccd"
   },
   "/bittersugar": {
-    "date": "2026-12-31",
-    "hash": "70c25fd83d08f4e3ed5d4d9cd378799ae43d2f91"
+    "date": "2027-01-02",
+    "hash": "ef27936356b617750d743230be4dc02997af0d9c"
   },
   "/contact": {
-    "date": "2026-12-31",
-    "hash": "12336af4aece0a0026a355384abc666d52feaaea"
+    "date": "2027-01-02",
+    "hash": "c6f9c0372b737f4d7aa034078a45696f9fbe4d89"
   },
   "/ifyoucoulddoitallagain": {
-    "date": "2026-12-31",
-    "hash": "5838e80d923dabbce15b8c3c114bb3c70e0c1c02"
+    "date": "2027-01-02",
+    "hash": "36ceafaea02c624286d6f3fb7fa2d2ac5be77a98"
   },
   "/rasuwaflood": {
     "date": "2027-01-02",
-    "hash": "863f24ad6d82c718ceed1acd2cd9be16b33fb76a"
+    "hash": "d09ef3171ac8075f5c694d5a228b1c82e3c75e7b"
   },
   "/work": {
-    "date": "2026-12-31",
-    "hash": "a9594dc06b74eb34648d208238275d340379867c"
+    "date": "2027-01-02",
+    "hash": "937988c0a5b1a4c69b29f889d1fdd3f9f7a47e56"
   },
   "/work/editorial": {
     "date": "2027-01-02",
-    "hash": "978de5a5c35b42897d18e39ea32746f3a56442c2"
+    "hash": "321c565ea3de64fb717a67a39c23227882bb895e"
   },
   "/work/projects": {
-    "date": "2026-12-31",
-    "hash": "cfc382be268243042616597f425177d4a241f3ca"
+    "date": "2027-01-02",
+    "hash": "c0da4b923bfad3de8400e28c634274b13a7a8722"
   },
   "/work/singles": {
-    "date": "2026-12-31",
-    "hash": "f3d559111469c95cbfbf6cb7e870445d6198b3a6"
+    "date": "2027-01-02",
+    "hash": "c0436f53151471440a31932a98689025bc3e1c9b"
   },
   "/work/tearsheet": {
-    "date": "2026-12-31",
-    "hash": "144df32f54df870fed9d0d6bca696d20bfa48110"
+    "date": "2027-01-02",
+    "hash": "8b40ca78d8bf26aa482bd730e922bbfec9c3fc0e"
   }
 }

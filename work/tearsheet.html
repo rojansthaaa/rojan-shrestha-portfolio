@@ -1154,7 +1154,7 @@
     const hasBack = isSub || isPiece;
     const isWall = name === 'tearsheet' || name === 'singles';
     closeLightbox();
-    ambient = name === 'home' || name === 'work' || name === 'about' || name === 'contact';
+    ambient = name === 'home' || name === 'work' || name === 'contact';
     hoverPick = null;
     hidePeek();
     let hasActiveCorner = false;
@@ -1698,7 +1698,7 @@
     return peekCard.childNodes.length > 0;
   }
   // ---------- the photo that follows the pointer ----------
-  // Home, Work, About and Contact: a photo follows the pointer all the time and
+  // Home, Work and Contact: a photo follows the pointer all the time and
   // changes as it moves; it stays put while the pointer rests.
   // The pointer's speed sets the pace: a slow pointer (SLOW_SPEED or less) changes
   // the photo every SLOW_MS, a fast one (FAST_SPEED or more) every FAST_MS,
@@ -1715,7 +1715,7 @@
   }
   const fineHover = matchMedia('(hover: hover) and (pointer: fine)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let ambient = false;   // set by showView: true on Home, Work, About and Contact
+  let ambient = false;   // set by showView: true on Home, Work and Contact (not About: it distracted from the text)
   let hoverPick = null;  // the hovered link's photo picker
   let travel = 0, lastMx = -1, lastMy = -1, lastSwap = 0;
   let speed = 0, lastMoveAt = 0;   // pointer speed, smoothed over about 80 ms
